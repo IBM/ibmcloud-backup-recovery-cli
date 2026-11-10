@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## 1.5.1
+
+### Content
+
+#### Defect Fixes
+
+* Internal fixes and improvements
+
 ## 1.5.0
 
 ### Content
@@ -28,7 +36,7 @@
 
 ### Content
 
-#### Defects
+#### Defect Fixes
 
 * Internal fixes and improvements
 
@@ -36,7 +44,7 @@
 
 ### Content
 
-#### Defects
+#### Defect Fixes
 
 * Internal fixes and improvements
 
@@ -60,7 +68,7 @@
 
 ### Content
 
-#### Defects
+#### Defect Fixes
 
 * Internal fixes and improvements
 
@@ -68,7 +76,7 @@
 
 ### Content
 
-#### Defects
+#### Defect Fixes
 
 * Internal fixes and improvements
 

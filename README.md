@@ -44,34 +44,42 @@ USAGE:
   ibmcloud backup-recovery [command] [options]
 
 COMMANDS:
-  access-token-create              Create access token.
-  access-token-generate            Generate an Access Token.
-  agent-download                   Download agent.
-  agent-upgrade-task               Commands for AgentUpgradeTask resource.
-  config                           Control persistent configuration.
-  connector-agent                  Commands for ConnectorAgent resource.
-  connector-metadata-get           Get information about the available connectors.
-  data-source-connection           Commands for DataSourceConnection resource.
-  data-source-connector            Commands for DataSourceConnector resource.
-  data-source-connector-logs       Lists the data source connector logs.
-  data-source-connector-register   Register a data source connector.
-  data-source-connector-status     Lists the data source connector status.
-  download-recovery-create         Create a download files and folders recovery.
-  indexed-file-download            Download an indexed file.
-  indexed-objects-search           List indexed objects.
-  management-console               Commands for Backup Recovery Management resource.
-  object-snapshots-list            List the snapshots for a given object.
-  objects-search                   List objects.
-  protected-objects-search         List protected objects.
-  protection-group                 Commands for ProtectionGroup resource.
-  protection-group-run             Commands for ProtectionGroupRun resource.
-  protection-policy                Commands for ProtectionPolicy resource.
-  protection-source                Commands for ProtectionSource resource.
-  provider-instances               List Provider Instances.
-  recovery                         Commands for Recovery resource.
-  restore-points                   List restore points in a given time range.
-  user-update                      Update user.
-  users                            Get users.
+  access-token-create                Create access token.
+  access-token-generate              Generate an Access Token.
+  agent-download                     Download agent.
+  agent-upgrade-task                 Commands for AgentUpgradeTask resource.
+  batch-vault-failover-status        Get the status of latest failover for the all specified Backup and Recovery instances. Here the Backup and Recovery instance refers to the vault.
+  batch-vault-recovery-scan-status   Get the status of latest recovery scan for the all specified Backup and Recovery instances. Here the Backup and Recovery instance refers to the vault.
+  config                             Control persistent configuration.
+  connector-agent                    Commands for ConnectorAgent resource.
+  connector-metadata-get             Get information about the available connectors.
+  data-source-connection             Commands for DataSourceConnection resource.
+  data-source-connector              Commands for DataSourceConnector resource.
+  data-source-connector-logs         Lists the data source connector logs.
+  data-source-connector-register     Register a data source connector.
+  data-source-connector-status       Lists the data source connector status.
+  download-recovery-create           Create a download files and folders recovery.
+  indexed-file-download              Download an indexed file.
+  indexed-objects-search             List indexed objects.
+  initiate-vault-failover            Initiate a failover for the specified Backup and Recovery instance. Here the Backup and Recovery instance refers to the vault.
+  management-console                 Commands for Backup Recovery Management resource.
+  meta-info-create                   Construct meta info for any workflow from object snapshot and some other information.
+  object-snapshots-list              List the snapshots for a given object.
+  objects-search                     List objects.
+  progress-monitors-status           Gets the progress and status of tasks from Pulse.
+  protected-objects-search           List protected objects.
+  protection-group                   Commands for ProtectionGroup resource.
+  protection-group-run               Commands for ProtectionGroupRun resource.
+  protection-policy                  Commands for ProtectionPolicy resource.
+  protection-source                  Commands for ProtectionSource resource.
+  provider-instances                 List Provider Instances.
+  recovery                           Commands for Recovery resource.
+  restore-points                     List restore points in a given time range.
+  user-update                        Update user.
+  users                              Get users.
+  vault-recovery-scan                Initiate a recovery scan on the specified Backup and Recovery instance. Here the Backup and Recovery instance refers to the vault.
+
+
 
 OPTIONS:
   -h, --help      Show help
