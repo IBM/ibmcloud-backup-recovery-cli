@@ -6,10 +6,10 @@ import "github.com/IBM-Cloud/ibm-cloud-cli-sdk/plugin"
 const PluginMajorVersion = 1
 
 // plugin minor version
-const PluginMinorVersion = 5
+const PluginMinorVersion = 6
 
 // plugin build version
-const PluginBuildVersion = 1
+const PluginBuildVersion = 0
 
 var pluginVersion = plugin.VersionType{
 	Major: PluginMajorVersion,

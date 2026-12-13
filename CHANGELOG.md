@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 1.6.0
+
+### Content
+
+#### Features
+
+* Support for Unregister of Connector Agent
+* Support for DB2 and SAP HANA databases
+
 ## 1.5.1
 
 ### Content

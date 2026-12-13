@@ -148,6 +148,86 @@
     "translation": "Tasks that ended before this time."
   },
   {
+    "id": "backup-recovery-protection-source-register-db2-params-flag-description",
+    "translation": "Specifies parameters to register a DB2 source. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-protection-source-register-sap-hana-params-flag-description",
+    "translation": "Specifies parameters to register a SAP HANA source. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-protection-source-register-db2-params-host-os-type-flag-description",
+    "translation": "Specifies the type of DB2 host. Allowable values are: kLinux, kWindows, kAix, kSolaris, kSapHana, kOther, kHPUX, kVOS."
+  },
+  {
+    "id": "backup-recovery-protection-source-register-sap-hana-params-backint-protocol-version-flag-description",
+    "translation": "Backint protocol version to be used during backup/restore. The default value is 1.0."
+  },
+  {
+    "id": "backup-recovery-protection-source-register-sap-hana-params-hosts-flag-description",
+    "translation": "Specifies the IPs/hostnames for the nodes forming the SAP HANA source cluster. The minimum length is 1 item."
+  },
+  {
+    "id": "backup-recovery-protection-source-register-sap-hana-params-script-dir-flag-description",
+    "translation": "Specifies the absolute path of scripts used to interact with the SAP HANA source."
+  },
+  {
+    "id": "backup-recovery-protection-source-register-sap-hana-params-source-name-flag-description",
+    "translation": "Specifies user friendly name for the source."
+  },
+  {
+    "id": "backup-recovery-protection-source-registration-delete-delete-connector-agent-flag-description",
+    "translation": "Specifies whether to also delete the connector agent associated with the source when the source is unregistered. Has no effect if the source's connection is not a connector agent."
+  },
+  {
+    "id": "backup-recovery-upgrade-connector-agents-command-short-description",
+    "translation": "Upgrade connector agents."
+  },
+  {
+    "id": "backup-recovery-upgrade-connector-agents-command-long-description",
+    "translation": "Upgrade connector agents to the version of the connector agent installer the cluster ships. Only connections of type connector agent are eligible. The request body decides the scope: an empty JSON object upgrades every connector agent under all tenants (fleet-wide); tenantIds upgrades all connections under the listed tenants; connectionIds upgrades just those connections; both lists may be combined. The upgrade is processed asynchronously by the cluster. This API targets only connector agent type connections. If a non connector agent type connection is provided as part of connectionIds, entire request will be rejected with an error. By default, the upgrade is retried forever and is configurable via the retryForever flag. This returns a UUID that can be used to track the upgrade progress."
+  },
+  {
+    "id": "backup-recovery-upgrade-connector-agents-tenant-ids-flag-description",
+    "translation": "Specifies the tenants whose connector agents should be upgraded (all connections under each listed tenant)."
+  },
+  {
+    "id": "backup-recovery-upgrade-connector-agents-connection-ids-flag-description",
+    "translation": "Specifies the specific connections whose connector agents should be upgraded."
+  },
+  {
+    "id": "backup-recovery-upgrade-connector-agents-retry-forever-flag-description",
+    "translation": "When true or omitted, the upgrade is retried indefinitely until it succeeds. When false, the cluster retries up to 3 times before giving up. The default value is true."
+  },
+  {
+    "id": "backup-recovery-connector-agents-upgrade-status-command-short-description",
+    "translation": "Get the status of a connector agent upgrade run."
+  },
+  {
+    "id": "backup-recovery-connector-agents-upgrade-status-command-long-description",
+    "translation": "Returns the current status of a connector agent upgrade run started with POST /connector-agents/upgrade. Returns status, a single state that maps every tenant's state in the run to one overall state, and one status object per tenant included in the run."
+  },
+  {
+    "id": "backup-recovery-connector-agents-upgrade-status-upgrade-id-flag-description",
+    "translation": "Required. Specifies the ID of the upgrade run, as returned by POST /connector-agents/upgrade."
+  },
+  {
+    "id": "backup-recovery-connector-agents-upgrade-status-tenant-ids-flag-description",
+    "translation": "Filters the returned tenantStatuses to only these tenants. Tenants not part of this upgrade run are silently ignored. If omitted, every tenant in the run is returned."
+  },
+  {
+    "id": "backup-recovery-connector-agents-upgrade-status-connection-ids-flag-description",
+    "translation": "Filters the connectionStatuses within each returned tenant to only these connections. Connections not part of this upgrade run are silently ignored. If omitted, every connection under each returned tenant is returned."
+  },
+  {
+    "id": "backup-recovery-unregister-connector-agent-command-short-description",
+    "translation": "Unregister a connector agent."
+  },
+  {
+    "id": "backup-recovery-unregister-connector-agent-command-long-description",
+    "translation": "Unregister this connector agent from the backup instance it is claimed by. The caller must ensure the agent is not linked to or in use by any source before calling. The agent makes a best-effort request to remove its server-side record and then clears its local certificates and claim config. If the backend call fails or is unreachable, the local state is still cleared. Deregistering an agent that is not registered also succeeds. The agent then restarts briefly and comes back idle and unclaimed, ready to be re-registered with a fresh claim."
+  },
+  {
     "id": "backup-recovery-progress-monitors-status-max-tasks-flag-description",
     "translation": "Only return at most these many matching tasks. This constraint is applied with each query's result group."
   },
@@ -421,7 +501,7 @@
   },
   {
     "id": "backup-recovery-agent-download-platform-flag-description",
-    "translation": "Required. Specifies the platform for which agent needs to be downloaded. Allowable values are: kWindows, kLinux."
+    "translation": "Required. Specifies the platform for which agent needs to be downloaded. Allowable values are: kWindows, kLinux, kDB2, kSapHana, kSapOracle."
   },
   {
     "id": "backup-recovery-agent-download-xibm-tenant-id-flag-description",
@@ -1177,7 +1257,7 @@
   },
   {
     "id": "backup-recovery-indexed-objects-search-file-params-source-environments-flag-description",
-    "translation": "Specifies a list of the source environments. Only files from these types of source will be returned. Allowable list items are: kVMware, kHyperV, kSQL, kView, kRemoteAdapter, kPhysical, kPhysicalFiles, kPure, kIbmFlashSystem, kAzure, kNetapp, kGenericNas, kAcropolis, kIsilon, kGPFS, kKVM, kAWS, kExchange, kOracle, kGCP, kFlashBlade, kO365, kHyperFlex, kKubernetes, kElastifile, kSAPHANA, kUDA, kSfdc."
+    "translation": "Specifies a list of the source environments. Only files from these types of source will be returned. Allowable list items are: kVMware, kHyperV, kSQL, kView, kRemoteAdapter, kPhysical, kPhysicalFiles, kPure, kIbmFlashSystem, kAzure, kNetapp, kGenericNas, kAcropolis, kIsilon, kGPFS, kKVM, kAWS, kExchange, kOracle, kGCP, kFlashBlade, kO365, kHyperFlex, kKubernetes, kElastifile, kSAPHANA, kDB2, kUDA, kSfdc."
   },
   {
     "id": "backup-recovery-indexed-objects-search-file-params-source-ids-flag-description",
@@ -1557,7 +1637,7 @@
   },
   {
     "id": "backup-recovery-long-description",
-    "translation": "REST API used to configure Backup Recovery Service."
+    "translation": "CLI plugin for managing comprehensive data protection and recovery operations across enterprise workloads."
   },
   {
     "id": "backup-recovery-management-console-components-get-command-long-description",
@@ -1677,7 +1757,7 @@
   },
   {
     "id": "backup-recovery-objects-search-environments-flag-description",
-    "translation": "Specifies the environment type to filter objects. Allowable list items are: kPhysical, kSQL, kKubernetes."
+    "translation": "Specifies the environment type to filter objects. Allowable list items are: kPhysical, kSQL, kKubernetes, kOracle, kSAPHANA, kDB2."
   },
   {
     "id": "backup-recovery-management-console-reports-get-command-short-description",
@@ -1797,7 +1877,7 @@
   },
   {
     "id": "backup-recovery-protected-objects-search-environments-flag-description",
-    "translation": "Specifies the environment type to filter objects. Allowable list items are: kPhysical, kSQL, kKubernetes."
+    "translation": "Specifies the environment type to filter objects. Allowable list items are: kPhysical, kSQL, kKubernetes, kOracle, kSAPHANA, kDB2."
   },
   {
     "id": "backup-recovery-management-sre-api-alerts-get-summary-x-scope-identifier-flag-description",
@@ -2345,7 +2425,7 @@
   },
   {
     "id": "backup-recovery-object-snapshots-list-object-action-keys-flag-description",
-    "translation": "Filter by ObjectActionKey, which uniquely represents the protection of an object. An object can be protected in multiple ways but at most once for a given combination of ObjectActionKey. When specified, only snapshots matching the given action keys are returned for the corresponding object. Allowable list items are: kVMware, kHyperV, kVCD, kAzure, kGCP, kKVM, kAcropolis, kAWS, kAWSNative, kAwsS3, kAWSSnapshotManager, kRDSSnapshotManager, kAuroraSnapshotManager, kAwsRDSPostgresBackup, kAwsRDSPostgres, kAwsAuroraPostgres, kAzureNative, kAzureSQL, kAzureSnapshotManager, kPhysical, kPhysicalFiles, kGPFS, kElastifile, kNetapp, kGenericNas, kIsilon, kFlashBlade, kPure, kIbmFlashSystem, kSQL, kExchange, kAD, kOracle, kView, kRemoteAdapter, kO365, kO365PublicFolders, kO365Teams, kO365Group, kO365Exchange, kO365OneDrive, kO365Sharepoint, kKubernetes, kCassandra, kMongoDB, kCouchbase, kHdfs, kHive, kHBase, kSAPHANA, kUDA, kSfdc, kO365ExchangeCSM, kO365OneDriveCSM, kO365SharepointCSM."
+    "translation": "Filter by ObjectActionKey, which uniquely represents the protection of an object. An object can be protected in multiple ways but at most once for a given combination of ObjectActionKey. When specified, only snapshots matching the given action keys are returned for the corresponding object. Allowable list items are: kVMware, kHyperV, kVCD, kAzure, kGCP, kKVM, kAcropolis, kAWS, kAWSNative, kAwsS3, kAWSSnapshotManager, kRDSSnapshotManager, kAuroraSnapshotManager, kAwsRDSPostgresBackup, kAwsRDSPostgres, kAwsAuroraPostgres, kAzureNative, kAzureSQL, kAzureSnapshotManager, kPhysical, kPhysicalFiles, kGPFS, kElastifile, kNetapp, kGenericNas, kIsilon, kFlashBlade, kPure, kIbmFlashSystem, kSQL, kExchange, kAD, kOracle, kView, kRemoteAdapter, kO365, kO365PublicFolders, kO365Teams, kO365Group, kO365Exchange, kO365OneDrive, kO365Sharepoint, kKubernetes, kCassandra, kMongoDB, kCouchbase, kHdfs, kHive, kHBase, kSAPHANA, kDB2, kUDA, kSfdc, kO365ExchangeCSM, kO365OneDriveCSM, kO365SharepointCSM."
   },
   {
     "id": "backup-recovery-object-snapshots-list-protection-group-ids-flag-description",
@@ -2697,7 +2777,7 @@
   },
   {
     "id": "backup-recovery-protection-group-create-environment-flag-description",
-    "translation": "Required. Specifies the environment type of the Protection Group. Allowable values are: kPhysical, kSQL, kKubernetes."
+    "translation": "Required. Specifies the environment type of the Protection Group. Allowable values are: kPhysical, kSQL, kKubernetes, kOracle, kSAPHANA, kDB2."
   },
   {
     "id": "backup-recovery-protection-group-create-is-paused-flag-description",
@@ -2945,7 +3025,7 @@
   },
   {
     "id": "backup-recovery-protection-group-list-environments-flag-description",
-    "translation": "Filter by environment types such as 'kVMware', 'kView', etc. Only Protection Groups protecting the specified environment types are returned. Allowable list items are: kPhysical, kSQL, kKubernetes."
+    "translation": "Filter by environment types such as 'kVMware', 'kView', etc. Only Protection Groups protecting the specified environment types are returned. Allowable list items are: kPhysical, kSQL, kKubernetes, kOracle, kSAPHANA, kDB2."
   },
   {
     "id": "backup-recovery-protection-group-list-ids-flag-description",
@@ -3365,7 +3445,7 @@
   },
   {
     "id": "backup-recovery-protection-group-update-environment-flag-description",
-    "translation": "Required. Specifies the environment type of the Protection Group. Allowable values are: kPhysical, kSQL, kKubernetes."
+    "translation": "Required. Specifies the environment type of the Protection Group. Allowable values are: kPhysical, kSQL, kKubernetes, kOracle, kSAPHANA, kDB2."
   },
   {
     "id": "backup-recovery-protection-group-update-id-flag-description",
@@ -4033,7 +4113,7 @@
   },
   {
     "id": "backup-recovery-protection-source-register-environment-flag-description",
-    "translation": "Required. Specifies the environment type of the Protection Source. Allowable values are: kPhysical, kSQL, kKubernetes."
+    "translation": "Required. Specifies the environment type of the Protection Source. Allowable values are: kPhysical, kSQL, kKubernetes, kOracle, kSAPHANA, kDB2."
   },
   {
     "id": "backup-recovery-protection-source-register-is-internal-encrypted-flag-description",
@@ -4205,7 +4285,7 @@
   },
   {
     "id": "backup-recovery-protection-source-registration-patch-environment-flag-description",
-    "translation": "Required. Specifies the environment type of the Protection Source to be patched. Currently the only environment supported is kCassandra. Allowable values are: kPhysical, kSQL, kKubernetes."
+    "translation": "Required. Specifies the environment type of the Protection Source to be patched. Currently the only environment supported is kCassandra. Allowable values are: kPhysical, kSQL, kKubernetes, kOracle, kSAPHANA, kDB2."
   },
   {
     "id": "backup-recovery-protection-source-registration-patch-id-flag-description",
@@ -4249,7 +4329,7 @@
   },
   {
     "id": "backup-recovery-protection-source-registration-update-environment-flag-description",
-    "translation": "Required. Specifies the environment type of the Protection Source. Allowable values are: kPhysical, kSQL, kKubernetes."
+    "translation": "Required. Specifies the environment type of the Protection Source. Allowable values are: kPhysical, kSQL, kKubernetes, kOracle, kSAPHANA, kDB2."
   },
   {
     "id": "backup-recovery-protection-source-registration-update-id-flag-description",
@@ -4837,7 +4917,7 @@
   },
   {
     "id": "backup-recovery-recovery-list-snapshot-environments-flag-description",
-    "translation": "Specifies the list of snapshot environment types to filter Recoveries. If empty, Recoveries related to all environments will be returned. Allowable list items are: kPhysical, kSQL, kKubernetes."
+    "translation": "Specifies the list of snapshot environment types to filter Recoveries. If empty, Recoveries related to all environments will be returned. Allowable list items are: kPhysical, kSQL, kKubernetes, kOracle, kSAPHANA, kDB2."
   },
   {
     "id": "backup-recovery-recovery-list-snapshot-target-type-flag-description",
@@ -4889,7 +4969,7 @@
   },
   {
     "id": "backup-recovery-restore-points-environment-flag-description",
-    "translation": "Required. Specifies the protection source environment type. Allowable values are: kVMware, kHyperV, kAzure, kGCP, kKVM, kAcropolis, kAWS, kPhysical, kGPFS, kElastifile, kNetapp, kGenericNas, kIsilon, kFlashBlade, kPure, kIbmFlashSystem, kSQL, kExchange, kAD, kOracle, kView, kRemoteAdapter, kO365, kKubernetes, kCassandra, kMongoDB, kCouchbase, kHdfs, kHive, kSAPHANA, kHBase, kUDA, kSfdc."
+    "translation": "Required. Specifies the protection source environment type. Allowable values are: kVMware, kHyperV, kAzure, kGCP, kKVM, kAcropolis, kAWS, kPhysical, kGPFS, kElastifile, kNetapp, kGenericNas, kIsilon, kFlashBlade, kPure, kIbmFlashSystem, kSQL, kExchange, kAD, kOracle, kView, kRemoteAdapter, kO365, kKubernetes, kCassandra, kMongoDB, kCouchbase, kHdfs, kHive, kSAPHANA, kDB2, kHBase, kUDA, kSfdc."
   },
   {
     "id": "backup-recovery-restore-points-protection-group-ids-flag-description",
@@ -5870,6 +5950,266 @@
   {
     "id": "version-global-flag",
     "translation": "Version of the plug-in."
+  },
+  {
+    "id": "backup-recovery-protection-source-register-kubernetes-params-registry-base-url-flag-description",
+    "translation": "Do not set this field. Custom registry base URLs are not supported. Specifies the base URL of the container image registry from which Kubernetes source-side components (Velero, DataMover, Dataprotect-plugin) are pulled during upgrades."
+  },
+  {
+    "id": "backup-recovery-protection-source-register-kubernetes-params-upgrade-mode-flag-description",
+    "translation": "Specifies the upgrade mode for Kubernetes source-side components (Velero, DataMover, Dataprotect-plugin). 'kManual' requires manual upgrade trigger. 'kAlwaysAsk' discovers upgrades automatically but requires user approval. 'kAlwaysAllow' discovers and applies upgrades automatically. Defaults to 'kManual' when omitted. For 'kAlwaysAsk' and 'kAlwaysAllow', do not specify the custom image location fields of the managed components. Allowable values are: kManual, kAlwaysAsk, kAlwaysAllow."
+  },
+  {
+    "id": "backup-recovery-protection-source-registration-update-db2-params-flag-description",
+    "translation": "Specifies parameters to register a DB2 source. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-protection-source-registration-update-sap-hana-params-flag-description",
+    "translation": "Specifies parameters to register a SAP HANA source. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-protection-source-registration-update-db2-params-host-os-type-flag-description",
+    "translation": "Specifies the type of DB2 host. Allowable values are: kLinux, kWindows, kAix, kSolaris, kSapHana, kOther, kHPUX, kVOS."
+  },
+  {
+    "id": "backup-recovery-protection-source-registration-update-sap-hana-params-backint-protocol-version-flag-description",
+    "translation": "Backint protocol version to be used during backup/restore. The default value is 1.0."
+  },
+  {
+    "id": "backup-recovery-protection-source-registration-update-sap-hana-params-hosts-flag-description",
+    "translation": "Specifies the IPs/hostnames for the nodes forming the SAP HANA source cluster. The minimum length is 1 item."
+  },
+  {
+    "id": "backup-recovery-protection-source-registration-update-sap-hana-params-script-dir-flag-description",
+    "translation": "Specifies the absolute path of scripts used to interact with the SAP HANA source."
+  },
+  {
+    "id": "backup-recovery-protection-source-registration-update-sap-hana-params-source-name-flag-description",
+    "translation": "Specifies user friendly name for the source."
+  },
+  {
+    "id": "backup-recovery-protection-source-registration-update-kubernetes-params-registry-base-url-flag-description",
+    "translation": "Do not set this field. Custom registry base URLs are not supported. Specifies the base URL of the container image registry from which Kubernetes source-side components (Velero, DataMover, Dataprotect-plugin) are pulled during upgrades."
+  },
+  {
+    "id": "backup-recovery-protection-source-registration-update-kubernetes-params-upgrade-mode-flag-description",
+    "translation": "Specifies the upgrade mode for Kubernetes source-side components (Velero, DataMover, Dataprotect-plugin). 'kManual' requires manual upgrade trigger. 'kAlwaysAsk' discovers upgrades automatically but requires user approval. 'kAlwaysAllow' discovers and applies upgrades automatically. Defaults to 'kManual' when omitted. For 'kAlwaysAsk' and 'kAlwaysAllow', do not specify the custom image location fields of the managed components. Allowable values are: kManual, kAlwaysAsk, kAlwaysAllow."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-oracle-params-flag-description",
+    "translation": "Specifies the parameters to create Oracle Protection Group. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-sap-hana-params-flag-description",
+    "translation": "Specifies parameters related to the SAP HANA Protection job. It can also be a path to a JSON file."
+  },
+{
+    "id": "backup-recovery-protection-group-create-oracle-params-full-auto-kill-timeout-secs-flag-description",
+    "translation": "Time in seconds after which the full backup of the database in given backup job should be auto-killed."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-oracle-params-incr-auto-kill-timeout-secs-flag-description",
+    "translation": "Time in seconds after which the incremental backup of the database in given backup job should be auto-killed."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-oracle-params-log-auto-kill-timeout-secs-flag-description",
+    "translation": "Time in seconds after which the log backup of the database in given backup job should be auto-killed."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-oracle-params-nfs-protocol-flag-description",
+    "translation": "Specifies the preferred protocol to use if this device supports multiple protocols. Allowable values are: kNoProtocol, kNfs3, kNfs4_1, kCifs1, kCifs2, kCifs3."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-oracle-params-objects-flag-description",
+    "translation": "Specifies the list of object ids to be protected. It can also be a path to a JSON file. The minimum length is 1 item."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-oracle-params-persist-mountpoints-flag-description",
+    "translation": "Specifies whether the mountpoints created while backing up Oracle DBs should be persisted. Defaults to true if value is null to handle the backward compatibility for the upgrade case. The default value is true."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-oracle-params-pre-post-script-flag-description",
+    "translation": "Specifies the params for pre and post scripts. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-oracle-params-vlan-params-flag-description",
+    "translation": "Specifies VLAN params associated with the backup/restore operation. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-sap-hana-params-concurrency-flag-description",
+    "translation": "Specifies the maximum number of concurrent IO Streams that will be created to exchange data with the cluster. If not specified, the default value is taken as 1. The default value is 8."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-sap-hana-params-delta-flag-description",
+    "translation": "Specifies the incremental backup delta (incremental/differential)."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-sap-hana-params-exclude-object-ids-flag-description",
+    "translation": "Specifies the objects to be excluded in the Protection Group."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-sap-hana-params-objects-flag-description",
+    "translation": "Specifies a list of fully qualified names of the objects to be protected. It can also be a path to a JSON file. The minimum length is 1 item."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-sap-hana-params-source-id-flag-description",
+    "translation": "Specifies the source Id of the objects to be protected."
+  },
+  {
+    "id": "backup-recovery-protection-group-create-kubernetes-params-cluster-scoped-resource-inclusion-policy-flag-description",
+    "translation": "Specifies which cluster-scoped resources are included in a Kubernetes backup. kIncludeAll: Include all cluster-scoped resources. kExcludeAll: Exclude all cluster-scoped resources. kDependentOnly: Include only cluster-scoped resources that are associated with the namespace-scoped resources being backed up. kGranularSelection: Include or exclude the selected cluster-scoped resource types. Requires includeParams or excludeParams with selectedResources. Allowable values are: kIncludeAll, kExcludeAll, kDependentOnly, kGranularSelection."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-oracle-params-flag-description",
+    "translation": "Specifies the parameters to create Oracle Protection Group. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-sap-hana-params-flag-description",
+    "translation": "Specifies parameters related to the SAP HANA Protection job. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-oracle-params-full-auto-kill-timeout-secs-flag-description",
+    "translation": "Time in seconds after which the full backup of the database in given backup job should be auto-killed."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-oracle-params-incr-auto-kill-timeout-secs-flag-description",
+    "translation": "Time in seconds after which the incremental backup of the database in given backup job should be auto-killed."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-oracle-params-log-auto-kill-timeout-secs-flag-description",
+    "translation": "Time in seconds after which the log backup of the database in given backup job should be auto-killed."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-oracle-params-nfs-protocol-flag-description",
+    "translation": "Specifies the preferred protocol to use if this device supports multiple protocols. Allowable values are: kNoProtocol, kNfs3, kNfs4_1, kCifs1, kCifs2, kCifs3."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-oracle-params-objects-flag-description",
+    "translation": "Specifies the list of object ids to be protected. It can also be a path to a JSON file. The minimum length is 1 item."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-oracle-params-persist-mountpoints-flag-description",
+    "translation": "Specifies whether the mountpoints created while backing up Oracle DBs should be persisted. Defaults to true if value is null to handle the backward compatibility for the upgrade case. The default value is true."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-oracle-params-pre-post-script-flag-description",
+    "translation": "Specifies the params for pre and post scripts. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-oracle-params-vlan-params-flag-description",
+    "translation": "Specifies VLAN params associated with the backup/restore operation. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-sap-hana-params-concurrency-flag-description",
+    "translation": "Specifies the maximum number of concurrent IO Streams that will be created to exchange data with the cluster. If not specified, the default value is taken as 1. The default value is 8."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-sap-hana-params-delta-flag-description",
+    "translation": "Specifies the incremental backup delta (incremental/differential)."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-sap-hana-params-exclude-object-ids-flag-description",
+    "translation": "Specifies the objects to be excluded in the Protection Group."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-sap-hana-params-objects-flag-description",
+    "translation": "Specifies a list of fully qualified names of the objects to be protected. It can also be a path to a JSON file. The minimum length is 1 item."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-sap-hana-params-source-id-flag-description",
+    "translation": "Specifies the source Id of the objects to be protected."
+  },
+  {
+    "id": "backup-recovery-protection-group-update-kubernetes-params-cluster-scoped-resource-inclusion-policy-flag-description",
+    "translation": "Specifies which cluster-scoped resources are included in a Kubernetes backup. kIncludeAll: Include all cluster-scoped resources. kExcludeAll: Exclude all cluster-scoped resources. kDependentOnly: Include only cluster-scoped resources that are associated with the namespace-scoped resources being backed up. kGranularSelection: Include or exclude the selected cluster-scoped resource types. Requires includeParams or excludeParams with selectedResources. Allowable values are: kIncludeAll, kExcludeAll, kDependentOnly, kGranularSelection."
+  },
+  {
+    "id": "backup-recovery-recovery-create-db2-params-flag-description",
+    "translation": "Specifies the recovery options specific to DB2 environment. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-recovery-create-oracle-params-flag-description",
+    "translation": "Specifies the recovery options specific to oracle environment. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-recovery-create-sap-hana-params-flag-description",
+    "translation": "Specifies the recovery options specific to SAP HANA environment. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-recovery-create-db2-params-recover-d-b2-params-flag-description",
+    "translation": "Specifies the parameters to recover DB2 objects. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-recovery-create-db2-params-recovery-action-flag-description",
+    "translation": "Specifies the type of recover action to be performed. Allowable values are: RecoverObjects."
+  },
+  {
+    "id": "backup-recovery-recovery-create-oracle-params-objects-flag-description",
+    "translation": "Specifies the list of parameters for list of objects to be recovered. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-recovery-create-oracle-params-recover-app-params-flag-description",
+    "translation": "Specifies the parameters to recover Oracle databases. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-recovery-create-oracle-params-recovery-action-flag-description",
+    "translation": "Specifies the type of recover action to be performed. Allowable values are: RecoverApps, CloneAppView."
+  },
+  {
+    "id": "backup-recovery-recovery-create-sap-hana-params-recover-sap-hana-params-flag-description",
+    "translation": "Specifies the parameters to recover SAP HANA objects. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-recovery-create-sap-hana-params-recovery-action-flag-description",
+    "translation": "Specifies the type of recover action to be performed. Allowable values are: RecoverObjects."
+  },
+  {
+    "id": "backup-recovery-agent-download-sap-hana-params-flag-description",
+    "translation": "SapHana agent parameters. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-agent-download-sap-oracle-params-flag-description",
+    "translation": "SapOracle agent parameters. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-agent-download-sap-hana-params-agent-type-flag-description",
+    "translation": "Specifies the type of agent. kJava agent type is supported only for kScript package type. Allowable values are: kJava, kLegacy."
+  },
+  {
+    "id": "backup-recovery-agent-download-sap-hana-params-package-type-flag-description",
+    "translation": "Specifies the type of installer. Allowable values are: kScript, kRPM."
+  },
+  {
+    "id": "backup-recovery-agent-download-sap-oracle-params-package-type-flag-description",
+    "translation": "Specifies the type of installer. Allowable values are: kScript, kRPM."
+  },
+  {
+    "id": "backup-recovery-meta-info-create-oracle-params-fetch-rac-info-only-flag-description",
+    "translation": "Specifies whether to fetch only source RAC info (number of RAC nodes and instance names). If false, the result will contain all 3 pfile parameter maps."
+  },
+  {
+    "id": "backup-recovery-meta-info-create-oracle-params-target-rac-config-params-flag-description",
+    "translation": "Specifies the parameters that are needed for RAC to RAC alternate restore. It can also be a path to a JSON file."
+  },
+  {
+    "id": "backup-recovery-perform-kubernetes-component-upgrade-action-command-short-description",
+    "translation": "Perform Action on Kubernetes Component Upgrades."
+  },
+  {
+    "id": "backup-recovery-perform-kubernetes-component-upgrade-action-command-long-description",
+    "translation": "Perform an action on the pending Kubernetes source-side component upgrades (Velero, DataMover, Dataprotect-plugin) for a registered cluster. Only the 'Approve' action is supported, and it applies only to sources registered with upgradeMode 'kAlwaysAsk'. Approval records the decision; installation starts during a subsequent source refresh."
+  },
+  {
+    "id": "backup-recovery-perform-kubernetes-component-upgrade-action-source-id-flag-description",
+    "translation": "Required. Specifies the entity id of the registered Kubernetes cluster."
+  },
+  {
+    "id": "backup-recovery-perform-kubernetes-component-upgrade-action-xibm-tenant-id-flag-description",
+    "translation": "Required. Specifies the unique id of the tenant."
+  },
+  {
+    "id": "backup-recovery-perform-kubernetes-component-upgrade-action-action-flag-description",
+    "translation": "Specifies the action type. 'Approve' approves all pending component upgrades for the cluster. Allowable values are: Approve."
   },
   {
     "id": "yaml-conversion-error",

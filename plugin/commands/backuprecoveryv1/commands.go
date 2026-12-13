@@ -31,6 +31,8 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/go-openapi/strfmt"
+
 	"github.com/IBM/go-sdk-core/v5/core"
 	"github.com/IBM/ibm-backup-recovery-sdk-go/backuprecoveryv1"
 	baas "github.com/IBM/ibm-backup-recovery-sdk-go/backuprecoveryv1"
@@ -785,6 +787,8 @@ type RegisterProtectionSourceCommandRunner struct {
 	DataSourceConnectionID                                 string
 	KubernetesParams                                       string
 	PhysicalParams                                         string
+	Db2Params                                              string
+	SapHanaParams                                          string
 	KubernetesParamsAutoProtectConfig                      string
 	KubernetesParamsClientPrivateKey                       string
 	KubernetesParamsCohesityDataprotectPluginImageLocation string
@@ -797,10 +801,12 @@ type RegisterProtectionSourceCommandRunner struct {
 	KubernetesParamsKubernetesDistribution                 string
 	KubernetesParamsKubernetesType                         string
 	KubernetesParamsPriorityClassName                      string
+	KubernetesParamsRegistryBaseURL string
 	KubernetesParamsResourceAnnotations                    string
 	KubernetesParamsResourceLabels                         string
 	KubernetesParamsSanFields                              string
 	KubernetesParamsServiceAnnotations                     string
+	KubernetesParamsUpgradeMode string
 	KubernetesParamsVeleroAwsPluginImageLocation           string
 	KubernetesParamsVeleroImageLocation                    string
 	KubernetesParamsVeleroKubevirtPluginImageLocation      string
@@ -811,6 +817,11 @@ type RegisterProtectionSourceCommandRunner struct {
 	PhysicalParamsHostType                                 string
 	PhysicalParamsPhysicalType                             string
 	PhysicalParamsApplications                             string
+	Db2ParamsHostOsType                                    string
+	SapHanaParamsBackintProtocolVersion                    string
+	SapHanaParamsHosts                                     string
+	SapHanaParamsScriptDir                                 string
+	SapHanaParamsSourceName                                string
 	RequiredFlags                                          []string
 	sender                                                 RequestSender
 	utils                                                  Utilities
@@ -829,18 +840,20 @@ func GetRegisterProtectionSourceCommand(r *RegisterProtectionSourceCommandRunner
 			"x-cli-command":       "register",
 		},
 		Example: `  ibmcloud backup-recovery protection-source register \
-	  --xibm-tenant-id tenantId \
-	  --environment kPhysical \
-	  --name register-protection-source \
-	  --is-internal-encrypted=true \
-	  --encryption-key encryptionKey \
-	  --connection-id 26 \
-	  --connections '[{"connectionId": 26, "entityId": 26, "connectorGroupId": 26, "dataSourceConnectionId": "DatasourceConnectionId"}]' \
-	  --connector-group-id 26 \
-	  --advanced-configs '[{"key": "configKey", "value": "configValue"}]' \
-	  --data-source-connection-id DatasourceConnectionId \
-    --kubernetes-params '{"autoProtectConfig": {"errorMessage": "exampleString", "isDefaultAutoProtected": true, "policyId": "exampleString", "protectionGroupId": "exampleString", "storageDomainId": 26}, "clientPrivateKey": "exampleString", "cohesityDataprotectPluginImageLocation": "exampleString", "dataMoverImageLocation": "exampleString", "datamoverHostportNumber": 38, "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "endpoint": "exampleString", "initContainerImageLocation": "exampleString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "exampleString", "resourceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "resourceLabels": [{"key": "exampleString", "value": "exampleString"}], "sanFields": ["exampleString","anotherTestString"], "serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "veleroAwsPluginImageLocation": "exampleString", "veleroImageLocation": "exampleString", "veleroKubevirtPluginImageLocation": "exampleString", "veleroOpenshiftPluginImageLocation": "exampleString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}}]}' \
-	  --physical-params '{"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}'`,
+    --xibm-tenant-id tenantId \
+    --environment kPhysical \
+    --name register-protection-source \
+    --is-internal-encrypted=true \
+    --encryption-key encryptionKey \
+    --connection-id 26 \
+    --connections '[{"connectionId": 26, "entityId": 26, "connectorGroupId": 26, "dataSourceConnectionId": "DatasourceConnectionId"}]' \
+    --connector-group-id 26 \
+    --advanced-configs '[{"key": "configKey", "value": "configValue"}]' \
+    --data-source-connection-id DatasourceConnectionId \
+    --kubernetes-params '{"autoProtectConfig": {"errorMessage": "exampleString", "isDefaultAutoProtected": true, "policyId": "exampleString", "protectionGroupId": "exampleString", "storageDomainId": 26}, "clientPrivateKey": "exampleString", "cohesityDataprotectPluginImageLocation": "exampleString", "dataMoverImageLocation": "exampleString", "datamoverHostportNumber": 38, "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "endpoint": "exampleString", "initContainerImageLocation": "exampleString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "exampleString", "registryBaseUrl": "exampleString", "resourceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "resourceLabels": [{"key": "exampleString", "value": "exampleString"}], "sanFields": ["exampleString","anotherTestString"], "serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "upgradeMode": "kManual", "veleroAwsPluginImageLocation": "exampleString", "veleroImageLocation": "exampleString", "veleroOpenshiftPluginImageLocation": "exampleString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}}]}' \
+    --physical-params '{"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}' \
+    --db2-params '{"hostOsType": "kLinux"}' \
+    --sap-hana-params '{"backintProtocolVersion": "1.0", "hosts": ["exampleString","anotherTestString"], "scriptDir": "exampleString", "sourceName": "exampleString"}'`,
 	}
 
 	cmd.Flags().StringVarP(&r.XIBMTenantID, "xibm-tenant-id", "", "", translation.T("backup-recovery-protection-source-register-xibm-tenant-id-flag-description"))
@@ -855,6 +868,8 @@ func GetRegisterProtectionSourceCommand(r *RegisterProtectionSourceCommandRunner
 	cmd.Flags().StringVarP(&r.DataSourceConnectionID, "data-source-connection-id", "", "", translation.T("backup-recovery-protection-source-register-data-source-connection-id-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParams, "kubernetes-params", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParams, "physical-params", "", "", translation.T("backup-recovery-protection-source-register-physical-params-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2Params, "db2-params", "", "", translation.T("backup-recovery-protection-source-register-db2-params-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParams, "sap-hana-params", "", "", translation.T("backup-recovery-protection-source-register-sap-hana-params-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsAutoProtectConfig, "kubernetes-params-auto-protect-config", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-auto-protect-config-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsClientPrivateKey, "kubernetes-params-client-private-key", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-client-private-key-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsCohesityDataprotectPluginImageLocation, "kubernetes-params-cohesity-dataprotect-plugin-image-location", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-cohesity-dataprotect-plugin-image-location-flag-description"))
@@ -867,10 +882,12 @@ func GetRegisterProtectionSourceCommand(r *RegisterProtectionSourceCommandRunner
 	cmd.Flags().StringVarP(&r.KubernetesParamsKubernetesDistribution, "kubernetes-params-kubernetes-distribution", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-kubernetes-distribution-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsKubernetesType, "kubernetes-params-kubernetes-type", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-kubernetes-type-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsPriorityClassName, "kubernetes-params-priority-class-name", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-priority-class-name-flag-description"))
+	cmd.Flags().StringVarP(&r.KubernetesParamsRegistryBaseURL, "kubernetes-params-registry-base-url", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-registry-base-url-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsResourceAnnotations, "kubernetes-params-resource-annotations", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-resource-annotations-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsResourceLabels, "kubernetes-params-resource-labels", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-resource-labels-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsSanFields, "kubernetes-params-san-fields", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-san-fields-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsServiceAnnotations, "kubernetes-params-service-annotations", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-service-annotations-flag-description"))
+	cmd.Flags().StringVarP(&r.KubernetesParamsUpgradeMode, "kubernetes-params-upgrade-mode", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-upgrade-mode-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsVeleroAwsPluginImageLocation, "kubernetes-params-velero-aws-plugin-image-location", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-velero-aws-plugin-image-location-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsVeleroImageLocation, "kubernetes-params-velero-image-location", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-velero-image-location-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsVeleroKubevirtPluginImageLocation, "kubernetes-params-velero-kubevirt-plugin-image-location", "", "", translation.T("backup-recovery-protection-source-register-kubernetes-params-velero-kubevirt-plugin-image-location-flag-description"))
@@ -881,6 +898,11 @@ func GetRegisterProtectionSourceCommand(r *RegisterProtectionSourceCommandRunner
 	cmd.Flags().StringVarP(&r.PhysicalParamsHostType, "physical-params-host-type", "", "", translation.T("backup-recovery-protection-source-register-physical-params-host-type-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsPhysicalType, "physical-params-physical-type", "", "", translation.T("backup-recovery-protection-source-register-physical-params-physical-type-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsApplications, "physical-params-applications", "", "", translation.T("backup-recovery-protection-source-register-physical-params-applications-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2ParamsHostOsType, "db2-params-host-os-type", "", "", translation.T("backup-recovery-protection-source-register-db2-params-host-os-type-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsBackintProtocolVersion, "sap-hana-params-backint-protocol-version", "", "", translation.T("backup-recovery-protection-source-register-sap-hana-params-backint-protocol-version-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsHosts, "sap-hana-params-hosts", "", "", translation.T("backup-recovery-protection-source-register-sap-hana-params-hosts-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsScriptDir, "sap-hana-params-script-dir", "", "", translation.T("backup-recovery-protection-source-register-sap-hana-params-script-dir-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsSourceName, "sap-hana-params-source-name", "", "", translation.T("backup-recovery-protection-source-register-sap-hana-params-source-name-flag-description"))
 	r.RequiredFlags = []string{
 		"xibm-tenant-id",
 		"environment",
@@ -901,6 +923,8 @@ func (r *RegisterProtectionSourceCommandRunner) Run(cmd *cobra.Command, args []s
 	OptionsModel := backuprecoveryv1.RegisterProtectionSourceOptions{}
 	KubernetesParamsHelper := &backuprecoveryv1.KubernetesSourceRegistrationParams{}
 	PhysicalParamsHelper := &backuprecoveryv1.PhysicalSourceRegistrationParams{}
+	Db2ParamsHelper := &backuprecoveryv1.DB2SourceRegistrationParams{}
+	SapHanaParamsHelper := &backuprecoveryv1.SapHanaSourceRegistrationParams{}
 
 	// optional params should only be set when they are explicitly passed by the user
 	// otherwise, the default type values will be sent to the service
@@ -997,7 +1021,7 @@ func (r *RegisterProtectionSourceCommandRunner) Run(cmd *cobra.Command, args []s
 			)
 			r.utils.HandleError(err, msg)
 			OptionsModel.SetKubernetesParams(KubernetesParams)
-			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParams, `{"schemas":{"VlanParams":["disableVlan","interfaceName","vlanId"],"KubernetesVlanInfo":["serviceAnnotations#KubernetesServiceAnnotationObject","vlanParams#VlanParams"],"KubernetesLabelObject":["key","value"],"KubernetesServiceAnnotationObject":["key","value"],"KubernetesAutoProtectConfig":["errorMessage","isDefaultAutoProtected","policyId","protectionGroupId","storageDomainId"]},"fields":["veleroImageLocation","datamoverHostportNumber","resourceLabels#KubernetesLabelObject","datamoverServiceType","priorityClassName","veleroAwsPluginImageLocation","autoProtectConfig#KubernetesAutoProtectConfig","resourceAnnotations#KubernetesLabelObject","kubernetesType","vlanInfoVec#KubernetesVlanInfo","endpoint","dataMoverImageLocation","veleroKubevirtPluginImageLocation","serviceAnnotations#KubernetesServiceAnnotationObject","veleroOpenshiftPluginImageLocation","defaultVlanParams#VlanParams","initContainerImageLocation","kubernetesDistribution","cohesityDataprotectPluginImageLocation","sanFields","clientPrivateKey"]}`)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParams, `{"schemas":{"VlanParams":["disableVlan","interfaceName","vlanId"],"KubernetesVlanInfo":["serviceAnnotations#KubernetesServiceAnnotationObject","vlanParams#VlanParams"],"KubernetesLabelObject":["key","value"],"KubernetesServiceAnnotationObject":["key","value"],"KubernetesAutoProtectConfig":["errorMessage","isDefaultAutoProtected","policyId","protectionGroupId","storageDomainId"]},"fields":["veleroImageLocation","datamoverHostportNumber","resourceLabels#KubernetesLabelObject","datamoverServiceType","priorityClassName","veleroAwsPluginImageLocation","autoProtectConfig#KubernetesAutoProtectConfig","resourceAnnotations#KubernetesLabelObject","kubernetesType","vlanInfoVec#KubernetesVlanInfo","endpoint","dataMoverImageLocation","upgradeMode","serviceAnnotations#KubernetesServiceAnnotationObject","veleroOpenshiftPluginImageLocation","defaultVlanParams#VlanParams","initContainerImageLocation","registryBaseUrl","kubernetesDistribution","cohesityDataprotectPluginImageLocation","sanFields","clientPrivateKey"]}`)
 			if err != nil {
 				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
 					"FLAG_NAME": "kubernetes-params",
@@ -1038,6 +1062,62 @@ func (r *RegisterProtectionSourceCommandRunner) Run(cmd *cobra.Command, args []s
 			} else if len(extraFieldPaths) > 1 {
 				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
 					"FLAG_NAME":  "physical-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "db2-params" {
+			var Db2Params *backuprecoveryv1.DB2SourceRegistrationParams
+			err, msg := deserialize.Model(
+				r.Db2Params,
+				"db2-params",
+				"DB2SourceRegistrationParams",
+				backuprecoveryv1.UnmarshalDB2SourceRegistrationParams,
+				&Db2Params,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetDb2Params(Db2Params)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.Db2Params, `{"fields":["hostOsType"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "db2-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "db2-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "db2-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "sap-hana-params" {
+			var SapHanaParams *backuprecoveryv1.SapHanaSourceRegistrationParams
+			err, msg := deserialize.Model(
+				r.SapHanaParams,
+				"sap-hana-params",
+				"SapHanaSourceRegistrationParams",
+				backuprecoveryv1.UnmarshalSapHanaSourceRegistrationParams,
+				&SapHanaParams,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetSapHanaParams(SapHanaParams)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.SapHanaParams, `{"fields":["backintProtocolVersion","hosts","scriptDir","sourceName"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "sap-hana-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
 					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
 				}))
 			}
@@ -1127,6 +1207,9 @@ func (r *RegisterProtectionSourceCommandRunner) Run(cmd *cobra.Command, args []s
 		}
 		if flag.Name == "kubernetes-params-priority-class-name" {
 			KubernetesParamsHelper.PriorityClassName = core.StringPtr(r.KubernetesParamsPriorityClassName)
+		}
+		if flag.Name == "kubernetes-params-registry-base-url" {
+			KubernetesParamsHelper.RegistryBaseURL = core.StringPtr(r.KubernetesParamsRegistryBaseURL)
 		}
 		if flag.Name == "kubernetes-params-resource-annotations" {
 			var KubernetesParamsResourceAnnotations []backuprecoveryv1.KubernetesLabelObject
@@ -1218,6 +1301,9 @@ func (r *RegisterProtectionSourceCommandRunner) Run(cmd *cobra.Command, args []s
 				}))
 			}
 		}
+		if flag.Name == "kubernetes-params-upgrade-mode" {
+			KubernetesParamsHelper.UpgradeMode = core.StringPtr(r.KubernetesParamsUpgradeMode)
+		}
 		if flag.Name == "kubernetes-params-velero-aws-plugin-image-location" {
 			KubernetesParamsHelper.VeleroAwsPluginImageLocation = core.StringPtr(r.KubernetesParamsVeleroAwsPluginImageLocation)
 		}
@@ -1276,6 +1362,24 @@ func (r *RegisterProtectionSourceCommandRunner) Run(cmd *cobra.Command, args []s
 			r.utils.HandleError(err, msg)
 			PhysicalParamsHelper.Applications = PhysicalParamsApplications
 		}
+		if flag.Name == "db2-params-host-os-type" {
+			Db2ParamsHelper.HostOsType = core.StringPtr(r.Db2ParamsHostOsType)
+		}
+		if flag.Name == "sap-hana-params-backint-protocol-version" {
+			SapHanaParamsHelper.BackintProtocolVersion = core.StringPtr(r.SapHanaParamsBackintProtocolVersion)
+		}
+		if flag.Name == "sap-hana-params-hosts" {
+			var SapHanaParamsHosts []string
+			err, msg := deserialize.List(r.SapHanaParamsHosts, "sap-hana-params-hosts", "JSON", &SapHanaParamsHosts)
+			r.utils.HandleError(err, msg)
+			SapHanaParamsHelper.Hosts = SapHanaParamsHosts
+		}
+		if flag.Name == "sap-hana-params-script-dir" {
+			SapHanaParamsHelper.ScriptDir = core.StringPtr(r.SapHanaParamsScriptDir)
+		}
+		if flag.Name == "sap-hana-params-source-name" {
+			SapHanaParamsHelper.SourceName = core.StringPtr(r.SapHanaParamsSourceName)
+		}
 	})
 
 	if !reflect.ValueOf(*KubernetesParamsHelper).IsZero() {
@@ -1294,6 +1398,26 @@ func (r *RegisterProtectionSourceCommandRunner) Run(cmd *cobra.Command, args []s
 		} else {
 			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
 				"FLAG_NAME": "PhysicalParams",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
+	if !reflect.ValueOf(*Db2ParamsHelper).IsZero() {
+		if OptionsModel.Db2Params == nil {
+			OptionsModel.SetDb2Params(Db2ParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "Db2Params",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
+	if !reflect.ValueOf(*SapHanaParamsHelper).IsZero() {
+		if OptionsModel.SapHanaParams == nil {
+			OptionsModel.SetSapHanaParams(SapHanaParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "SapHanaParams",
 			}))
 			r.utils.HandleError(flagErr, "")
 		}
@@ -1329,6 +1453,8 @@ func (r *RegisterProtectionSourceCommandRunner) MakeRequest(OptionsModel backupr
 		"externalMetadata",
 		"physicalParams",
 		"kubernetesParams",
+		"db2Params",
+		"sapHanaParams",
 	})
 
 	r.utils.ProcessResponse(DetailedResponse, ResponseErr)
@@ -1440,6 +1566,8 @@ func (r *GetProtectionSourceRegistrationCommandRunner) MakeRequest(OptionsModel 
 		"externalMetadata",
 		"physicalParams",
 		"kubernetesParams",
+		"db2Params",
+		"sapHanaParams",
 	})
 
 	r.utils.ProcessResponse(DetailedResponse, ResponseErr)
@@ -1470,15 +1598,22 @@ type UpdateProtectionSourceRegistrationCommandRunner struct {
 	AdvancedConfigs                                        string
 	DataSourceConnectionID                                 string
 	LastModifiedTimestampUsecs                             int64
-	PhysicalParams                                         string
-	KubernetesParams                                       string
-	PhysicalParamsEndpoint                                 string
-	PhysicalParamsForceRegister                            bool
-	PhysicalParamsHostType                                 string
-	PhysicalParamsPhysicalType                             string
-	PhysicalParamsApplications                             string
-	KubernetesParamsAutoProtectConfig                      string
-	KubernetesParamsClientPrivateKey                       string
+	Db2Params string
+	SapHanaParams string
+	PhysicalParams string
+	KubernetesParams string
+	Db2ParamsHostOsType string
+	SapHanaParamsBackintProtocolVersion string
+	SapHanaParamsHosts string
+	SapHanaParamsScriptDir string
+	SapHanaParamsSourceName string
+	PhysicalParamsEndpoint string
+	PhysicalParamsForceRegister bool
+	PhysicalParamsHostType string
+	PhysicalParamsPhysicalType string
+	PhysicalParamsApplications string
+	KubernetesParamsAutoProtectConfig string
+	KubernetesParamsClientPrivateKey string
 	KubernetesParamsCohesityDataprotectPluginImageLocation string
 	KubernetesParamsDataMoverImageLocation                 string
 	KubernetesParamsDatamoverHostportNumber                int64
@@ -1489,10 +1624,12 @@ type UpdateProtectionSourceRegistrationCommandRunner struct {
 	KubernetesParamsKubernetesDistribution                 string
 	KubernetesParamsKubernetesType                         string
 	KubernetesParamsPriorityClassName                      string
+	KubernetesParamsRegistryBaseURL string
 	KubernetesParamsResourceAnnotations                    string
 	KubernetesParamsResourceLabels                         string
 	KubernetesParamsSanFields                              string
 	KubernetesParamsServiceAnnotations                     string
+	KubernetesParamsUpgradeMode string
 	KubernetesParamsVeleroAwsPluginImageLocation           string
 	KubernetesParamsVeleroImageLocation                    string
 	KubernetesParamsVeleroKubevirtPluginImageLocation      string
@@ -1528,8 +1665,10 @@ func GetUpdateProtectionSourceRegistrationCommand(r *UpdateProtectionSourceRegis
 	  --advanced-configs '[{"key": "configKey", "value": "configValue"}]' \
 	  --data-source-connection-id DatasourceConnectionId \
 	  --last-modified-timestamp-usecs 26 \
-	  --physical-params '{"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}' \
-    --kubernetes-params '{"autoProtectConfig": {"errorMessage": "exampleString", "isDefaultAutoProtected": true, "policyId": "exampleString", "protectionGroupId": "exampleString", "storageDomainId": 26}, "clientPrivateKey": "exampleString", "cohesityDataprotectPluginImageLocation": "exampleString", "dataMoverImageLocation": "exampleString", "datamoverHostportNumber": 38, "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "endpoint": "exampleString", "initContainerImageLocation": "exampleString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "exampleString", "resourceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "resourceLabels": [{"key": "exampleString", "value": "exampleString"}], "sanFields": ["exampleString","anotherTestString"], "serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "veleroAwsPluginImageLocation": "exampleString", "veleroImageLocation": "exampleString", "veleroKubevirtPluginImageLocation": "exampleString", "veleroOpenshiftPluginImageLocation": "exampleString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}}]}'`,
+    --db2-params '{"hostOsType": "kLinux"}' \
+    --sap-hana-params '{"backintProtocolVersion": "1.0", "hosts": ["exampleString","anotherTestString"], "scriptDir": "exampleString", "sourceName": "exampleString"}' \
+    --physical-params '{"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}' \
+    --kubernetes-params '{"autoProtectConfig": {"errorMessage": "exampleString", "isDefaultAutoProtected": true, "policyId": "exampleString", "protectionGroupId": "exampleString", "storageDomainId": 26}, "clientPrivateKey": "exampleString", "cohesityDataprotectPluginImageLocation": "exampleString", "dataMoverImageLocation": "exampleString", "datamoverHostportNumber": 38, "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "endpoint": "exampleString", "initContainerImageLocation": "exampleString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "exampleString", "registryBaseUrl": "exampleString", "resourceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "resourceLabels": [{"key": "exampleString", "value": "exampleString"}], "sanFields": ["exampleString","anotherTestString"], "serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "upgradeMode": "kManual", "veleroAwsPluginImageLocation": "exampleString", "veleroImageLocation": "exampleString", "veleroOpenshiftPluginImageLocation": "exampleString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}}]}'`,
 	}
 
 	cmd.Flags().Int64VarP(&r.ID, "id", "", 0, translation.T("backup-recovery-protection-source-registration-update-id-flag-description"))
@@ -1544,8 +1683,15 @@ func GetUpdateProtectionSourceRegistrationCommand(r *UpdateProtectionSourceRegis
 	cmd.Flags().StringVarP(&r.AdvancedConfigs, "advanced-configs", "", "", translation.T("backup-recovery-protection-source-registration-update-advanced-configs-flag-description"))
 	cmd.Flags().StringVarP(&r.DataSourceConnectionID, "data-source-connection-id", "", "", translation.T("backup-recovery-protection-source-registration-update-data-source-connection-id-flag-description"))
 	cmd.Flags().Int64VarP(&r.LastModifiedTimestampUsecs, "last-modified-timestamp-usecs", "", 0, translation.T("backup-recovery-protection-source-registration-update-last-modified-timestamp-usecs-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2Params, "db2-params", "", "", translation.T("backup-recovery-protection-source-registration-update-db2-params-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParams, "sap-hana-params", "", "", translation.T("backup-recovery-protection-source-registration-update-sap-hana-params-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParams, "physical-params", "", "", translation.T("backup-recovery-protection-source-registration-update-physical-params-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParams, "kubernetes-params", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2ParamsHostOsType, "db2-params-host-os-type", "", "", translation.T("backup-recovery-protection-source-registration-update-db2-params-host-os-type-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsBackintProtocolVersion, "sap-hana-params-backint-protocol-version", "", "", translation.T("backup-recovery-protection-source-registration-update-sap-hana-params-backint-protocol-version-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsHosts, "sap-hana-params-hosts", "", "", translation.T("backup-recovery-protection-source-registration-update-sap-hana-params-hosts-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsScriptDir, "sap-hana-params-script-dir", "", "", translation.T("backup-recovery-protection-source-registration-update-sap-hana-params-script-dir-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsSourceName, "sap-hana-params-source-name", "", "", translation.T("backup-recovery-protection-source-registration-update-sap-hana-params-source-name-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsEndpoint, "physical-params-endpoint", "", "", translation.T("backup-recovery-protection-source-registration-update-physical-params-endpoint-flag-description"))
 	cmd.Flags().BoolVarP(&r.PhysicalParamsForceRegister, "physical-params-force-register", "", false, translation.T("backup-recovery-protection-source-registration-update-physical-params-force-register-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsHostType, "physical-params-host-type", "", "", translation.T("backup-recovery-protection-source-registration-update-physical-params-host-type-flag-description"))
@@ -1563,10 +1709,12 @@ func GetUpdateProtectionSourceRegistrationCommand(r *UpdateProtectionSourceRegis
 	cmd.Flags().StringVarP(&r.KubernetesParamsKubernetesDistribution, "kubernetes-params-kubernetes-distribution", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-kubernetes-distribution-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsKubernetesType, "kubernetes-params-kubernetes-type", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-kubernetes-type-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsPriorityClassName, "kubernetes-params-priority-class-name", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-priority-class-name-flag-description"))
+	cmd.Flags().StringVarP(&r.KubernetesParamsRegistryBaseURL, "kubernetes-params-registry-base-url", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-registry-base-url-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsResourceAnnotations, "kubernetes-params-resource-annotations", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-resource-annotations-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsResourceLabels, "kubernetes-params-resource-labels", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-resource-labels-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsSanFields, "kubernetes-params-san-fields", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-san-fields-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsServiceAnnotations, "kubernetes-params-service-annotations", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-service-annotations-flag-description"))
+	cmd.Flags().StringVarP(&r.KubernetesParamsUpgradeMode, "kubernetes-params-upgrade-mode", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-upgrade-mode-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsVeleroAwsPluginImageLocation, "kubernetes-params-velero-aws-plugin-image-location", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-velero-aws-plugin-image-location-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsVeleroImageLocation, "kubernetes-params-velero-image-location", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-velero-image-location-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsVeleroKubevirtPluginImageLocation, "kubernetes-params-velero-kubevirt-plugin-image-location", "", "", translation.T("backup-recovery-protection-source-registration-update-kubernetes-params-velero-kubevirt-plugin-image-location-flag-description"))
@@ -1591,6 +1739,8 @@ func (r *UpdateProtectionSourceRegistrationCommandRunner) Run(cmd *cobra.Command
 
 	r.utils.ConfirmRunningCommand()
 	OptionsModel := backuprecoveryv1.UpdateProtectionSourceRegistrationOptions{}
+	Db2ParamsHelper := &backuprecoveryv1.DB2SourceRegistrationParams{}
+	SapHanaParamsHelper := &backuprecoveryv1.SapHanaSourceRegistrationParams{}
 	PhysicalParamsHelper := &backuprecoveryv1.PhysicalSourceRegistrationParams{}
 	KubernetesParamsHelper := &backuprecoveryv1.KubernetesSourceRegistrationParams{}
 
@@ -1684,6 +1834,62 @@ func (r *UpdateProtectionSourceRegistrationCommandRunner) Run(cmd *cobra.Command
 		if flag.Name == "last-modified-timestamp-usecs" {
 			OptionsModel.SetLastModifiedTimestampUsecs(r.LastModifiedTimestampUsecs)
 		}
+		if flag.Name == "db2-params" {
+			var Db2Params *backuprecoveryv1.DB2SourceRegistrationParams
+			err, msg := deserialize.Model(
+				r.Db2Params,
+				"db2-params",
+				"DB2SourceRegistrationParams",
+				backuprecoveryv1.UnmarshalDB2SourceRegistrationParams,
+				&Db2Params,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetDb2Params(Db2Params)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.Db2Params, `{"fields":["hostOsType"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "db2-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "db2-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "db2-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "sap-hana-params" {
+			var SapHanaParams *backuprecoveryv1.SapHanaSourceRegistrationParams
+			err, msg := deserialize.Model(
+				r.SapHanaParams,
+				"sap-hana-params",
+				"SapHanaSourceRegistrationParams",
+				backuprecoveryv1.UnmarshalSapHanaSourceRegistrationParams,
+				&SapHanaParams,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetSapHanaParams(SapHanaParams)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.SapHanaParams, `{"fields":["backintProtocolVersion","hosts","scriptDir","sourceName"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "sap-hana-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
 		if flag.Name == "physical-params" {
 			var PhysicalParams *backuprecoveryv1.PhysicalSourceRegistrationParams
 			err, msg := deserialize.Model(
@@ -1723,7 +1929,7 @@ func (r *UpdateProtectionSourceRegistrationCommandRunner) Run(cmd *cobra.Command
 			)
 			r.utils.HandleError(err, msg)
 			OptionsModel.SetKubernetesParams(KubernetesParams)
-			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParams, `{"schemas":{"VlanParams":["disableVlan","interfaceName","vlanId"],"KubernetesVlanInfo":["serviceAnnotations#KubernetesServiceAnnotationObject","vlanParams#VlanParams"],"KubernetesLabelObject":["key","value"],"KubernetesServiceAnnotationObject":["key","value"],"KubernetesAutoProtectConfig":["errorMessage","isDefaultAutoProtected","policyId","protectionGroupId","storageDomainId"]},"fields":["veleroImageLocation","datamoverHostportNumber","resourceLabels#KubernetesLabelObject","datamoverServiceType","priorityClassName","veleroAwsPluginImageLocation","autoProtectConfig#KubernetesAutoProtectConfig","resourceAnnotations#KubernetesLabelObject","kubernetesType","vlanInfoVec#KubernetesVlanInfo","endpoint","dataMoverImageLocation","veleroKubevirtPluginImageLocation","serviceAnnotations#KubernetesServiceAnnotationObject","veleroOpenshiftPluginImageLocation","defaultVlanParams#VlanParams","initContainerImageLocation","kubernetesDistribution","cohesityDataprotectPluginImageLocation","sanFields","clientPrivateKey"]}`)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParams, `{"schemas":{"VlanParams":["disableVlan","interfaceName","vlanId"],"KubernetesVlanInfo":["serviceAnnotations#KubernetesServiceAnnotationObject","vlanParams#VlanParams"],"KubernetesLabelObject":["key","value"],"KubernetesServiceAnnotationObject":["key","value"],"KubernetesAutoProtectConfig":["errorMessage","isDefaultAutoProtected","policyId","protectionGroupId","storageDomainId"]},"fields":["veleroImageLocation","datamoverHostportNumber","resourceLabels#KubernetesLabelObject","datamoverServiceType","priorityClassName","veleroAwsPluginImageLocation","autoProtectConfig#KubernetesAutoProtectConfig","resourceAnnotations#KubernetesLabelObject","kubernetesType","vlanInfoVec#KubernetesVlanInfo","endpoint","dataMoverImageLocation","upgradeMode","serviceAnnotations#KubernetesServiceAnnotationObject","veleroOpenshiftPluginImageLocation","defaultVlanParams#VlanParams","initContainerImageLocation","registryBaseUrl","kubernetesDistribution","cohesityDataprotectPluginImageLocation","sanFields","clientPrivateKey"]}`)
 			if err != nil {
 				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
 					"FLAG_NAME": "kubernetes-params",
@@ -1739,6 +1945,24 @@ func (r *UpdateProtectionSourceRegistrationCommandRunner) Run(cmd *cobra.Command
 					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
 				}))
 			}
+		}
+		if flag.Name == "db2-params-host-os-type" {
+			Db2ParamsHelper.HostOsType = core.StringPtr(r.Db2ParamsHostOsType)
+		}
+		if flag.Name == "sap-hana-params-backint-protocol-version" {
+			SapHanaParamsHelper.BackintProtocolVersion = core.StringPtr(r.SapHanaParamsBackintProtocolVersion)
+		}
+		if flag.Name == "sap-hana-params-hosts" {
+			var SapHanaParamsHosts []string
+			err, msg := deserialize.List(r.SapHanaParamsHosts, "sap-hana-params-hosts", "JSON", &SapHanaParamsHosts)
+			r.utils.HandleError(err, msg)
+			SapHanaParamsHelper.Hosts = SapHanaParamsHosts
+		}
+		if flag.Name == "sap-hana-params-script-dir" {
+			SapHanaParamsHelper.ScriptDir = core.StringPtr(r.SapHanaParamsScriptDir)
+		}
+		if flag.Name == "sap-hana-params-source-name" {
+			SapHanaParamsHelper.SourceName = core.StringPtr(r.SapHanaParamsSourceName)
 		}
 		if flag.Name == "physical-params-endpoint" {
 			PhysicalParamsHelper.Endpoint = core.StringPtr(r.PhysicalParamsEndpoint)
@@ -1844,6 +2068,9 @@ func (r *UpdateProtectionSourceRegistrationCommandRunner) Run(cmd *cobra.Command
 		if flag.Name == "kubernetes-params-priority-class-name" {
 			KubernetesParamsHelper.PriorityClassName = core.StringPtr(r.KubernetesParamsPriorityClassName)
 		}
+		if flag.Name == "kubernetes-params-registry-base-url" {
+			KubernetesParamsHelper.RegistryBaseURL = core.StringPtr(r.KubernetesParamsRegistryBaseURL)
+		}
 		if flag.Name == "kubernetes-params-resource-annotations" {
 			var KubernetesParamsResourceAnnotations []backuprecoveryv1.KubernetesLabelObject
 			err, msg := deserialize.ModelSlice(
@@ -1934,6 +2161,9 @@ func (r *UpdateProtectionSourceRegistrationCommandRunner) Run(cmd *cobra.Command
 				}))
 			}
 		}
+		if flag.Name == "kubernetes-params-upgrade-mode" {
+			KubernetesParamsHelper.UpgradeMode = core.StringPtr(r.KubernetesParamsUpgradeMode)
+		}
 		if flag.Name == "kubernetes-params-velero-aws-plugin-image-location" {
 			KubernetesParamsHelper.VeleroAwsPluginImageLocation = core.StringPtr(r.KubernetesParamsVeleroAwsPluginImageLocation)
 		}
@@ -1976,6 +2206,26 @@ func (r *UpdateProtectionSourceRegistrationCommandRunner) Run(cmd *cobra.Command
 		}
 	})
 
+	if !reflect.ValueOf(*Db2ParamsHelper).IsZero() {
+		if (OptionsModel.Db2Params == nil) {
+			OptionsModel.SetDb2Params(Db2ParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "Db2Params",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
+	if !reflect.ValueOf(*SapHanaParamsHelper).IsZero() {
+		if (OptionsModel.SapHanaParams == nil) {
+			OptionsModel.SetSapHanaParams(SapHanaParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "SapHanaParams",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
 	if !reflect.ValueOf(*PhysicalParamsHelper).IsZero() {
 		if OptionsModel.PhysicalParams == nil {
 			OptionsModel.SetPhysicalParams(PhysicalParamsHelper)
@@ -2027,6 +2277,8 @@ func (r *UpdateProtectionSourceRegistrationCommandRunner) MakeRequest(OptionsMod
 		"externalMetadata",
 		"physicalParams",
 		"kubernetesParams",
+		"db2Params",
+		"sapHanaParams",
 	})
 
 	r.utils.ProcessResponse(DetailedResponse, ResponseErr)
@@ -2139,6 +2391,8 @@ func (r *PatchProtectionSourceRegistrationCommandRunner) MakeRequest(OptionsMode
 		"externalMetadata",
 		"physicalParams",
 		"kubernetesParams",
+		"db2Params",
+		"sapHanaParams",
 	})
 
 	r.utils.ProcessResponse(DetailedResponse, ResponseErr)
@@ -2161,6 +2415,7 @@ func NewDeleteProtectionSourceRegistrationCommandRunner(utils Utilities, sender 
 type DeleteProtectionSourceRegistrationCommandRunner struct {
 	ID                        int64
 	XIBMTenantID              string
+	DeleteConnectorAgent      bool
 	ForceDeleteWithoutConfirm bool
 	RequiredFlags             []string
 	sender                    RequestSender
@@ -2170,7 +2425,7 @@ type DeleteProtectionSourceRegistrationCommandRunner struct {
 // Command mapping: protection-source registration-delete, GetDeleteProtectionSourceRegistrationCommand
 func GetDeleteProtectionSourceRegistrationCommand(r *DeleteProtectionSourceRegistrationCommandRunner) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:                   "registration-delete --id ID --xibm-tenant-id XIBM-TENANT-ID",
+		Use:                   "registration-delete --id ID --xibm-tenant-id XIBM-TENANT-ID [--delete-connector-agent=DELETE-CONNECTOR-AGENT]",
 		Short:                 translation.T("backup-recovery-protection-source-registration-delete-command-short-description"),
 		Long:                  translation.T("backup-recovery-protection-source-registration-delete-command-long-description"),
 		Run:                   r.Run,
@@ -2181,11 +2436,13 @@ func GetDeleteProtectionSourceRegistrationCommand(r *DeleteProtectionSourceRegis
 		},
 		Example: `  ibmcloud backup-recovery protection-source registration-delete \
 	 --id 26 \
-	 --xibm-tenant-id tenantId`,
+    --xibm-tenant-id tenantId \
+    --delete-connector-agent=true`,
 	}
 
 	cmd.Flags().Int64VarP(&r.ID, "id", "", 0, translation.T("backup-recovery-protection-source-registration-delete-id-flag-description"))
 	cmd.Flags().StringVarP(&r.XIBMTenantID, "xibm-tenant-id", "", "", translation.T("backup-recovery-protection-source-registration-delete-xibm-tenant-id-flag-description"))
+	cmd.Flags().BoolVarP(&r.DeleteConnectorAgent, "delete-connector-agent", "", false, translation.T("backup-recovery-protection-source-registration-delete-delete-connector-agent-flag-description"))
 	cmd.Flags().BoolVarP(&r.ForceDeleteWithoutConfirm, "force", "f", false, translation.T("force-flag-description"))
 	r.RequiredFlags = []string{
 		"id",
@@ -2220,6 +2477,9 @@ func (r *DeleteProtectionSourceRegistrationCommandRunner) Run(cmd *cobra.Command
 		}
 		if flag.Name == "xibm-tenant-id" {
 			OptionsModel.SetXIBMTenantID(r.XIBMTenantID)
+		}
+		if flag.Name == "delete-connector-agent" {
+			OptionsModel.SetDeleteConnectorAgent(r.DeleteConnectorAgent)
 		}
 	})
 
@@ -4434,7 +4694,7 @@ func GetGetProtectionGroupsCommand(r *GetProtectionGroupsCommandRunner) *cobra.C
     --names policyName1 \
     --policy-ids policyId1 \
     --include-groups-with-datalock-only=true \
-    --environments kPhysical,kSQL,kKubernetes \
+    --environments kPhysical,kSQL,kKubernetes,kOracle,kSAPHANA,kDB2 \
     --is-active=true \
     --is-deleted=true \
     --is-paused=true \
@@ -4639,24 +4899,47 @@ type CreateProtectionGroupCommandRunner struct {
 	IsPaused                                                bool
 	PausedNote                                              string
 	AdvancedConfigs                                         string
-	PhysicalParams                                          string
-	MssqlParams                                             string
-	KubernetesParams                                        string
-	StartTimeHour                                           int64
-	StartTimeMinute                                         int64
-	StartTimeTimeZone                                       string
-	AlertPolicyBackupRunStatus                              string
-	AlertPolicyAlertTargets                                 string
-	AlertPolicyRaiseObjectLevelFailureAlert                 bool
+	Db2Params string
+	OracleParams string
+	SapHanaParams string
+	PhysicalParams string
+	MssqlParams string
+	KubernetesParams string
+	StartTimeHour int64
+	StartTimeMinute int64
+	StartTimeTimeZone string
+	AlertPolicyBackupRunStatus string
+	AlertPolicyAlertTargets string
+	AlertPolicyRaiseObjectLevelFailureAlert bool
 	AlertPolicyRaiseObjectLevelFailureAlertAfterLastAttempt bool
 	AlertPolicyRaiseObjectLevelFailureAlertAfterEachAttempt bool
-	PhysicalParamsProtectionType                            string
-	PhysicalParamsVolumeProtectionTypeParams                string
-	PhysicalParamsFileProtectionTypeParams                  string
-	MssqlParamsFileProtectionTypeParams                     string
-	MssqlParamsNativeProtectionTypeParams                   string
-	MssqlParamsProtectionType                               string
-	MssqlParamsVolumeProtectionTypeParams                   string
+	Db2ParamsBackupJobArguments string
+	Db2ParamsConcurrency int64
+	Db2ParamsExcludeObjectIds string
+	Db2ParamsMounts int64
+	Db2ParamsObjects string
+	Db2ParamsSourceID int64
+	OracleParamsFullAutoKillTimeoutSecs int64
+	OracleParamsIncrAutoKillTimeoutSecs int64
+	OracleParamsLogAutoKillTimeoutSecs int64
+	OracleParamsNfsProtocol string
+	OracleParamsObjects string
+	OracleParamsPersistMountpoints bool
+	OracleParamsPrePostScript string
+	OracleParamsVlanParams string
+	SapHanaParamsConcurrency int64
+	SapHanaParamsDelta string
+	SapHanaParamsExcludeObjectIds string
+	SapHanaParamsObjects string
+	SapHanaParamsSourceID int64
+	PhysicalParamsProtectionType string
+	PhysicalParamsVolumeProtectionTypeParams string
+	PhysicalParamsFileProtectionTypeParams string
+	MssqlParamsFileProtectionTypeParams string
+	MssqlParamsNativeProtectionTypeParams string
+	MssqlParamsProtectionType string
+	MssqlParamsVolumeProtectionTypeParams string
+	KubernetesParamsClusterScopedResourceInclusionPolicy string
 	KubernetesParamsEnableIndexing                          bool
 	KubernetesParamsExcludeLabelIds                         string
 	KubernetesParamsExcludeObjectIds                        string
@@ -4705,9 +4988,12 @@ func GetCreateProtectionGroupCommand(r *CreateProtectionGroupCommandRunner) *cob
 	 --is-paused=true \
     --paused-note exampleString \
 	 --advanced-configs '[{"key": "configKey", "value": "configValue"}]' \
-	 --physical-params '{"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}' \
-	 --mssql-params '{"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}' \
-    --kubernetes-params '{"enableIndexing": true, "excludeLabelIds": [26,27,26,27],[26,27, 26,27], "excludeObjectIds": [26,27], "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "labelIds": [26,27,26,27],[26,27, 26,27], "leverageCSISnapshot": true, "nonSnapshotBackup": true, "objects": [{"backupOnlyPvc": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "excludePvcs": [{"metadataOnly": true}], "excludedResources": ["exampleString","anotherTestString"], "failBackupOnHookFailure": true, "id": 26, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "includePvcs": [{"metadataOnly": true}], "includedResources": ["exampleString","anotherTestString"], "quiesceGroups": [{"quiesceMode": "kQuiesceTogether", "quiesceRules": [{"podSelectorLabels": [{}], "postSnapshotHooks": [{"commands": ["exampleString","anotherTestString"], "container": "exampleString", "failOnError": true, "timeout": 26}], "preSnapshotHooks": [{"commands": ["exampleString","anotherTestString"], "container": "exampleString", "failOnError": true, "timeout": 26}]}]}]}], "performSourceSideDeduplication": true, "snapshotTimeoutSeconds": 38, "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "volumeBackupFailure": true}'`,
+    --db2-params '{"backupJobArguments": [{"key": "configKey", "value": "configValue"}], "concurrency": 8, "excludeObjectIds": [26,27], "mounts": 1, "objects": [{"id": 26, "name": "exampleString"}], "sourceId": 26}' \
+    --oracle-params '{"fullAutoKillTimeoutSecs": 26, "incrAutoKillTimeoutSecs": 26, "logAutoKillTimeoutSecs": 26, "nfsProtocol": "kNoProtocol", "objects": [{"dbParams": [{"databaseId": 26, "dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "exampleString", "password": "exampleString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "exampleString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "exampleString", "viewFsPath": "exampleString", "vipList": ["exampleString","anotherTestString"], "vlanInfoList": [{"gateway": "exampleString", "id": 38, "ipList": ["exampleString","anotherTestString"], "subnetIp": "exampleString"}]}}], "databaseUniqueName": "exampleString", "databaseUuid": "exampleString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}]}], "sourceId": 26}], "persistMountpoints": true, "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}}' \
+    --sap-hana-params '{"concurrency": 8, "delta": "exampleString", "excludeObjectIds": [26,27], "objects": [{"id": 26, "name": "exampleString"}], "sourceId": 26}' \
+    --physical-params '{"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}' \
+    --mssql-params '{"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}' \
+    --kubernetes-params '{"clusterScopedResourceInclusionPolicy": "kIncludeAll", "enableIndexing": true, "excludeLabelIds": [26,27,26,27],[26,27, 26,27], "excludeObjectIds": [26,27], "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "labelIds": [26,27,26,27],[26,27, 26,27], "leverageCSISnapshot": true, "nonSnapshotBackup": true, "objects": [{"backupOnlyPvc": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "excludePvcs": [{}], "excludedResources": ["exampleString","anotherTestString"], "failBackupOnHookFailure": true, "id": 26, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "includePvcs": [{}], "includedResources": ["exampleString","anotherTestString"], "quiesceGroups": [{"quiesceMode": "kQuiesceTogether", "quiesceRules": [{"podSelectorLabels": [{}], "postSnapshotHooks": [{"commands": ["exampleString","anotherTestString"], "container": "exampleString", "failOnError": true, "timeout": 26}], "preSnapshotHooks": [{"commands": ["exampleString","anotherTestString"], "container": "exampleString", "failOnError": true, "timeout": 26}]}]}]}], "snapshotTimeoutSeconds": 38, "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "volumeBackupFailure": true}'`,
 	}
 
 	cmd.Flags().StringVarP(&r.XIBMTenantID, "xibm-tenant-id", "", "", translation.T("backup-recovery-protection-group-create-xibm-tenant-id-flag-description"))
@@ -4727,6 +5013,9 @@ func GetCreateProtectionGroupCommand(r *CreateProtectionGroupCommandRunner) *cob
 	cmd.Flags().BoolVarP(&r.IsPaused, "is-paused", "", false, translation.T("backup-recovery-protection-group-create-is-paused-flag-description"))
 	cmd.Flags().StringVarP(&r.PausedNote, "paused-note", "", "", translation.T("backup-recovery-protection-group-create-paused-note-flag-description"))
 	cmd.Flags().StringVarP(&r.AdvancedConfigs, "advanced-configs", "", "", translation.T("backup-recovery-protection-group-create-advanced-configs-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2Params, "db2-params", "", "", translation.T("backup-recovery-protection-group-create-db2-params-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParams, "oracle-params", "", "", translation.T("backup-recovery-protection-group-create-oracle-params-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParams, "sap-hana-params", "", "", translation.T("backup-recovery-protection-group-create-sap-hana-params-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParams, "physical-params", "", "", translation.T("backup-recovery-protection-group-create-physical-params-flag-description"))
 	cmd.Flags().StringVarP(&r.MssqlParams, "mssql-params", "", "", translation.T("backup-recovery-protection-group-create-mssql-params-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParams, "kubernetes-params", "", "", translation.T("backup-recovery-protection-group-create-kubernetes-params-flag-description"))
@@ -4738,6 +5027,25 @@ func GetCreateProtectionGroupCommand(r *CreateProtectionGroupCommandRunner) *cob
 	cmd.Flags().BoolVarP(&r.AlertPolicyRaiseObjectLevelFailureAlert, "alert-policy-raise-object-level-failure-alert", "", false, translation.T("backup-recovery-protection-group-create-alert-policy-raise-object-level-failure-alert-flag-description"))
 	cmd.Flags().BoolVarP(&r.AlertPolicyRaiseObjectLevelFailureAlertAfterLastAttempt, "alert-policy-raise-object-level-failure-alert-after-last-attempt", "", false, translation.T("backup-recovery-protection-group-create-alert-policy-raise-object-level-failure-alert-after-last-attempt-flag-description"))
 	cmd.Flags().BoolVarP(&r.AlertPolicyRaiseObjectLevelFailureAlertAfterEachAttempt, "alert-policy-raise-object-level-failure-alert-after-each-attempt", "", false, translation.T("backup-recovery-protection-group-create-alert-policy-raise-object-level-failure-alert-after-each-attempt-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2ParamsBackupJobArguments, "db2-params-backup-job-arguments", "", "", translation.T("backup-recovery-protection-group-create-db2-params-backup-job-arguments-flag-description"))
+	cmd.Flags().Int64VarP(&r.Db2ParamsConcurrency, "db2-params-concurrency", "", 0, translation.T("backup-recovery-protection-group-create-db2-params-concurrency-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2ParamsExcludeObjectIds, "db2-params-exclude-object-ids", "", "", translation.T("backup-recovery-protection-group-create-db2-params-exclude-object-ids-flag-description"))
+	cmd.Flags().Int64VarP(&r.Db2ParamsMounts, "db2-params-mounts", "", 0, translation.T("backup-recovery-protection-group-create-db2-params-mounts-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2ParamsObjects, "db2-params-objects", "", "", translation.T("backup-recovery-protection-group-create-db2-params-objects-flag-description"))
+	cmd.Flags().Int64VarP(&r.Db2ParamsSourceID, "db2-params-source-id", "", 0, translation.T("backup-recovery-protection-group-create-db2-params-source-id-flag-description"))
+	cmd.Flags().Int64VarP(&r.OracleParamsFullAutoKillTimeoutSecs, "oracle-params-full-auto-kill-timeout-secs", "", 0, translation.T("backup-recovery-protection-group-create-oracle-params-full-auto-kill-timeout-secs-flag-description"))
+	cmd.Flags().Int64VarP(&r.OracleParamsIncrAutoKillTimeoutSecs, "oracle-params-incr-auto-kill-timeout-secs", "", 0, translation.T("backup-recovery-protection-group-create-oracle-params-incr-auto-kill-timeout-secs-flag-description"))
+	cmd.Flags().Int64VarP(&r.OracleParamsLogAutoKillTimeoutSecs, "oracle-params-log-auto-kill-timeout-secs", "", 0, translation.T("backup-recovery-protection-group-create-oracle-params-log-auto-kill-timeout-secs-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsNfsProtocol, "oracle-params-nfs-protocol", "", "", translation.T("backup-recovery-protection-group-create-oracle-params-nfs-protocol-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsObjects, "oracle-params-objects", "", "", translation.T("backup-recovery-protection-group-create-oracle-params-objects-flag-description"))
+	cmd.Flags().BoolVarP(&r.OracleParamsPersistMountpoints, "oracle-params-persist-mountpoints", "", false, translation.T("backup-recovery-protection-group-create-oracle-params-persist-mountpoints-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsPrePostScript, "oracle-params-pre-post-script", "", "", translation.T("backup-recovery-protection-group-create-oracle-params-pre-post-script-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsVlanParams, "oracle-params-vlan-params", "", "", translation.T("backup-recovery-protection-group-create-oracle-params-vlan-params-flag-description"))
+	cmd.Flags().Int64VarP(&r.SapHanaParamsConcurrency, "sap-hana-params-concurrency", "", 0, translation.T("backup-recovery-protection-group-create-sap-hana-params-concurrency-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsDelta, "sap-hana-params-delta", "", "", translation.T("backup-recovery-protection-group-create-sap-hana-params-delta-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsExcludeObjectIds, "sap-hana-params-exclude-object-ids", "", "", translation.T("backup-recovery-protection-group-create-sap-hana-params-exclude-object-ids-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsObjects, "sap-hana-params-objects", "", "", translation.T("backup-recovery-protection-group-create-sap-hana-params-objects-flag-description"))
+	cmd.Flags().Int64VarP(&r.SapHanaParamsSourceID, "sap-hana-params-source-id", "", 0, translation.T("backup-recovery-protection-group-create-sap-hana-params-source-id-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsProtectionType, "physical-params-protection-type", "", "", translation.T("backup-recovery-protection-group-create-physical-params-protection-type-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsVolumeProtectionTypeParams, "physical-params-volume-protection-type-params", "", "", translation.T("backup-recovery-protection-group-create-physical-params-volume-protection-type-params-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsFileProtectionTypeParams, "physical-params-file-protection-type-params", "", "", translation.T("backup-recovery-protection-group-create-physical-params-file-protection-type-params-flag-description"))
@@ -4745,6 +5053,7 @@ func GetCreateProtectionGroupCommand(r *CreateProtectionGroupCommandRunner) *cob
 	cmd.Flags().StringVarP(&r.MssqlParamsNativeProtectionTypeParams, "mssql-params-native-protection-type-params", "", "", translation.T("backup-recovery-protection-group-create-mssql-params-native-protection-type-params-flag-description"))
 	cmd.Flags().StringVarP(&r.MssqlParamsProtectionType, "mssql-params-protection-type", "", "", translation.T("backup-recovery-protection-group-create-mssql-params-protection-type-flag-description"))
 	cmd.Flags().StringVarP(&r.MssqlParamsVolumeProtectionTypeParams, "mssql-params-volume-protection-type-params", "", "", translation.T("backup-recovery-protection-group-create-mssql-params-volume-protection-type-params-flag-description"))
+	cmd.Flags().StringVarP(&r.KubernetesParamsClusterScopedResourceInclusionPolicy, "kubernetes-params-cluster-scoped-resource-inclusion-policy", "", "", translation.T("backup-recovery-protection-group-create-kubernetes-params-cluster-scoped-resource-inclusion-policy-flag-description"))
 	cmd.Flags().BoolVarP(&r.KubernetesParamsEnableIndexing, "kubernetes-params-enable-indexing", "", false, translation.T("backup-recovery-protection-group-create-kubernetes-params-enable-indexing-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsExcludeLabelIds, "kubernetes-params-exclude-label-ids", "", "", translation.T("backup-recovery-protection-group-create-kubernetes-params-exclude-label-ids-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsExcludeObjectIds, "kubernetes-params-exclude-object-ids", "", "", translation.T("backup-recovery-protection-group-create-kubernetes-params-exclude-object-ids-flag-description"))
@@ -4780,6 +5089,9 @@ func (r *CreateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 	OptionsModel := backuprecoveryv1.CreateProtectionGroupOptions{}
 	StartTimeHelper := &backuprecoveryv1.TimeOfDay{}
 	AlertPolicyHelper := &backuprecoveryv1.ProtectionGroupAlertingPolicy{}
+	Db2ParamsHelper := &backuprecoveryv1.DB2ProtectionGroupParams{}
+	OracleParamsHelper := &backuprecoveryv1.OracleProtectionGroupParams{}
+	SapHanaParamsHelper := &backuprecoveryv1.SapHanaProtectionGroupParams{}
 	PhysicalParamsHelper := &backuprecoveryv1.PhysicalProtectionGroupParams{}
 	MssqlParamsHelper := &backuprecoveryv1.MSSQLProtectionGroupParams{}
 	KubernetesParamsHelper := &backuprecoveryv1.KubernetesProtectionGroupParams{}
@@ -4939,6 +5251,90 @@ func (r *CreateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 				}))
 			}
 		}
+		if flag.Name == "db2-params" {
+			var Db2Params *backuprecoveryv1.DB2ProtectionGroupParams
+			err, msg := deserialize.Model(
+				r.Db2Params,
+				"db2-params",
+				"DB2ProtectionGroupParams",
+				backuprecoveryv1.UnmarshalDB2ProtectionGroupParams,
+				&Db2Params,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetDb2Params(Db2Params)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.Db2Params, `{"schemas":{"UdaProtectionGroupObjectParams":["id","name"],"KeyValuePair":["key","value"]},"fields":["sourceId","excludeObjectIds","mounts","backupJobArguments#KeyValuePair","concurrency","objects#UdaProtectionGroupObjectParams"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "db2-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "db2-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "db2-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "oracle-params" {
+			var OracleParams *backuprecoveryv1.OracleProtectionGroupParams
+			err, msg := deserialize.Model(
+				r.OracleParams,
+				"oracle-params",
+				"OracleProtectionGroupParams",
+				backuprecoveryv1.UnmarshalOracleProtectionGroupParams,
+				&OracleParams,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetOracleParams(OracleParams)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParams, `{"schemas":{"OracleSbtHostParams":["sbtLibraryPath","viewFsPath","vipList","vlanInfoList#OracleVlanInfo"],"OracleVlanInfo":["gateway","id","ipList","subnetIp"],"OracleDbChannel":["archiveLogRetentionDays","archiveLogRetentionHours","credentials#Credentials","databaseNodeList#OracleDatabaseHost","databaseUniqueName","databaseUuid","defaultChannelCount","dgRoleBasedBackup#DgRoleBasedBackup","enableDgPrimaryBackup","maxHostCount","rmanBackupType"],"DgRoleBasedBackup":["allowBackupArchivelogOnAnyRole","backupOnDgRole"],"CommonPostBackupScriptParams":["path","params","timeoutSecs","isActive"],"OracleProtectionGroupObjectParams":["dbParams#OracleProtectionGroupDbParams","sourceId"],"CommonPreBackupScriptParams":["path","params","timeoutSecs","isActive","continueOnError"],"VlanParams":["disableVlan","interfaceName","vlanId"],"OracleDatabaseHost":["channelCount","hostId","port","sbtHostParams#OracleSbtHostParams"],"OracleProtectionGroupDbParams":["databaseId","dbChannels#OracleDbChannel"],"PrePostScriptParams":["preScript#CommonPreBackupScriptParams","postScript#CommonPostBackupScriptParams"],"Credentials":["username","password"]},"fields":["fullAutoKillTimeoutSecs","logAutoKillTimeoutSecs","persistMountpoints","objects#OracleProtectionGroupObjectParams","prePostScript#PrePostScriptParams","vlanParams#VlanParams","nfsProtocol","incrAutoKillTimeoutSecs"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "sap-hana-params" {
+			var SapHanaParams *backuprecoveryv1.SapHanaProtectionGroupParams
+			err, msg := deserialize.Model(
+				r.SapHanaParams,
+				"sap-hana-params",
+				"SapHanaProtectionGroupParams",
+				backuprecoveryv1.UnmarshalSapHanaProtectionGroupParams,
+				&SapHanaParams,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetSapHanaParams(SapHanaParams)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.SapHanaParams, `{"schemas":{"UdaProtectionGroupObjectParams":["id","name"]},"fields":["sourceId","excludeObjectIds","delta","concurrency","objects#UdaProtectionGroupObjectParams"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "sap-hana-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
 		if flag.Name == "physical-params" {
 			var PhysicalParams *backuprecoveryv1.PhysicalProtectionGroupParams
 			err, msg := deserialize.Model(
@@ -5006,7 +5402,7 @@ func (r *CreateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 			)
 			r.utils.HandleError(err, msg)
 			OptionsModel.SetKubernetesParams(KubernetesParams)
-			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParams, `{"schemas":{"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"VlanParams":["disableVlan","interfaceName","vlanId"],"KubernetesHook":["commands","container","failOnError","timeout"],"ResourceInstance":["entityId","name"],"QuiesceRule":["podSelectorLabels#KubernetesLabel","postSnapshotHooks#KubernetesHook","preSnapshotHooks#KubernetesHook"],"KubernetesProtectionGroupObjectParams":["backupOnlyPvc","excludeParams#KubernetesFilterParams","excludePvcs#KubernetesPvcInfo","excludedResources","failBackupOnHookFailure","id","includeParams#KubernetesFilterParams","includePvcs#KubernetesPvcInfo","includedResources","quiesceGroups#QuiesceGroup"],"QuiesceGroup":["quiesceMode","quiesceRules#QuiesceRule"],"KubernetesPvcInfo":["metadataOnly"],"KubernetesLabel":[]},"fields":["includeParams#KubernetesFilterParams","excludeObjectIds","enableIndexing","volumeBackupFailure","snapshotTimeoutSeconds","performSourceSideDeduplication","nonSnapshotBackup","leverageCSISnapshot","excludeLabelIds","labelIds","excludeParams#KubernetesFilterParams","objects#KubernetesProtectionGroupObjectParams","vlanParams#VlanParams"]}`)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParams, `{"schemas":{"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"VlanParams":["disableVlan","interfaceName","vlanId"],"KubernetesHook":["commands","container","failOnError","timeout"],"ResourceInstance":["entityId","name"],"QuiesceRule":["podSelectorLabels#KubernetesLabel","postSnapshotHooks#KubernetesHook","preSnapshotHooks#KubernetesHook"],"KubernetesProtectionGroupObjectParams":["backupOnlyPvc","excludeParams#KubernetesFilterParams","excludePvcs#KubernetesPvcInfo","excludedResources","failBackupOnHookFailure","id","includeParams#KubernetesFilterParams","includePvcs#KubernetesPvcInfo","includedResources","quiesceGroups#QuiesceGroup"],"QuiesceGroup":["quiesceMode","quiesceRules#QuiesceRule"],"KubernetesPvcInfo":[],"KubernetesLabel":[]},"fields":["includeParams#KubernetesFilterParams","excludeObjectIds","enableIndexing","volumeBackupFailure","snapshotTimeoutSeconds","clusterScopedResourceInclusionPolicy","nonSnapshotBackup","leverageCSISnapshot","excludeLabelIds","labelIds","excludeParams#KubernetesFilterParams","objects#KubernetesProtectionGroupObjectParams","vlanParams#VlanParams"]}`)
 			if err != nil {
 				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
 					"FLAG_NAME": "kubernetes-params",
@@ -5074,6 +5470,219 @@ func (r *CreateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 		}
 		if flag.Name == "alert-policy-raise-object-level-failure-alert-after-each-attempt" {
 			AlertPolicyHelper.RaiseObjectLevelFailureAlertAfterEachAttempt = core.BoolPtr(r.AlertPolicyRaiseObjectLevelFailureAlertAfterEachAttempt)
+		}
+		if flag.Name == "db2-params-backup-job-arguments" {
+			var Db2ParamsBackupJobArguments []backuprecoveryv1.KeyValuePair
+			err, msg := deserialize.ModelSlice(
+				r.Db2ParamsBackupJobArguments,
+				"db2-params-backup-job-arguments",
+				"KeyValuePair",
+				backuprecoveryv1.UnmarshalKeyValuePair,
+				&Db2ParamsBackupJobArguments,
+			)
+			r.utils.HandleError(err, msg)
+			Db2ParamsHelper.BackupJobArguments = Db2ParamsBackupJobArguments
+			extraFieldPaths, err := r.utils.ValidateJSON(r.Db2ParamsBackupJobArguments, `{"fields":["value","key"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "db2-params-backup-job-arguments",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "db2-params-backup-job-arguments",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "db2-params-backup-job-arguments",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "db2-params-concurrency" {
+			Db2ParamsHelper.Concurrency = core.Int64Ptr(r.Db2ParamsConcurrency)
+		}
+		if flag.Name == "db2-params-exclude-object-ids" {
+			var Db2ParamsExcludeObjectIds []int64
+			err, msg := deserialize.List(r.Db2ParamsExcludeObjectIds, "db2-params-exclude-object-ids", "JSON", &Db2ParamsExcludeObjectIds)
+			r.utils.HandleError(err, msg)
+			Db2ParamsHelper.ExcludeObjectIds = Db2ParamsExcludeObjectIds
+		}
+		if flag.Name == "db2-params-mounts" {
+			Db2ParamsHelper.Mounts = core.Int64Ptr(r.Db2ParamsMounts)
+		}
+		if flag.Name == "db2-params-objects" {
+			var Db2ParamsObjects []backuprecoveryv1.UdaProtectionGroupObjectParams
+			err, msg := deserialize.ModelSlice(
+				r.Db2ParamsObjects,
+				"db2-params-objects",
+				"UdaProtectionGroupObjectParams",
+				backuprecoveryv1.UnmarshalUdaProtectionGroupObjectParams,
+				&Db2ParamsObjects,
+			)
+			r.utils.HandleError(err, msg)
+			Db2ParamsHelper.Objects = Db2ParamsObjects
+			extraFieldPaths, err := r.utils.ValidateJSON(r.Db2ParamsObjects, `{"fields":["name","id"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "db2-params-objects",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "db2-params-objects",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "db2-params-objects",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "db2-params-source-id" {
+			Db2ParamsHelper.SourceID = core.Int64Ptr(r.Db2ParamsSourceID)
+		}
+		if flag.Name == "oracle-params-full-auto-kill-timeout-secs" {
+			OracleParamsHelper.FullAutoKillTimeoutSecs = core.Int64Ptr(r.OracleParamsFullAutoKillTimeoutSecs)
+		}
+		if flag.Name == "oracle-params-incr-auto-kill-timeout-secs" {
+			OracleParamsHelper.IncrAutoKillTimeoutSecs = core.Int64Ptr(r.OracleParamsIncrAutoKillTimeoutSecs)
+		}
+		if flag.Name == "oracle-params-log-auto-kill-timeout-secs" {
+			OracleParamsHelper.LogAutoKillTimeoutSecs = core.Int64Ptr(r.OracleParamsLogAutoKillTimeoutSecs)
+		}
+		if flag.Name == "oracle-params-nfs-protocol" {
+			OracleParamsHelper.NfsProtocol = core.StringPtr(r.OracleParamsNfsProtocol)
+		}
+		if flag.Name == "oracle-params-objects" {
+			var OracleParamsObjects []backuprecoveryv1.OracleProtectionGroupObjectParams
+			err, msg := deserialize.ModelSlice(
+				r.OracleParamsObjects,
+				"oracle-params-objects",
+				"OracleProtectionGroupObjectParams",
+				backuprecoveryv1.UnmarshalOracleProtectionGroupObjectParams,
+				&OracleParamsObjects,
+			)
+			r.utils.HandleError(err, msg)
+			OracleParamsHelper.Objects = OracleParamsObjects
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParamsObjects, `{"schemas":{"OracleDatabaseHost":["channelCount","hostId","port","sbtHostParams#OracleSbtHostParams"],"OracleSbtHostParams":["sbtLibraryPath","viewFsPath","vipList","vlanInfoList#OracleVlanInfo"],"OracleVlanInfo":["gateway","id","ipList","subnetIp"],"OracleDbChannel":["archiveLogRetentionDays","archiveLogRetentionHours","credentials#Credentials","databaseNodeList#OracleDatabaseHost","databaseUniqueName","databaseUuid","defaultChannelCount","dgRoleBasedBackup#DgRoleBasedBackup","enableDgPrimaryBackup","maxHostCount","rmanBackupType"],"OracleProtectionGroupDbParams":["databaseId","dbChannels#OracleDbChannel"],"DgRoleBasedBackup":["allowBackupArchivelogOnAnyRole","backupOnDgRole"],"Credentials":["username","password"]},"fields":["sourceId","dbParams#OracleProtectionGroupDbParams"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params-objects",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-objects",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-objects",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "oracle-params-persist-mountpoints" {
+			OracleParamsHelper.PersistMountpoints = core.BoolPtr(r.OracleParamsPersistMountpoints)
+		}
+		if flag.Name == "oracle-params-pre-post-script" {
+			var OracleParamsPrePostScript *backuprecoveryv1.PrePostScriptParams
+			err, msg := deserialize.Model(
+				r.OracleParamsPrePostScript,
+				"oracle-params-pre-post-script",
+				"PrePostScriptParams",
+				backuprecoveryv1.UnmarshalPrePostScriptParams,
+				&OracleParamsPrePostScript,
+			)
+			r.utils.HandleError(err, msg)
+			OracleParamsHelper.PrePostScript = OracleParamsPrePostScript
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParamsPrePostScript, `{"schemas":{"CommonPreBackupScriptParams":["path","params","timeoutSecs","isActive","continueOnError"],"CommonPostBackupScriptParams":["path","params","timeoutSecs","isActive"]},"fields":["postScript#CommonPostBackupScriptParams","preScript#CommonPreBackupScriptParams"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params-pre-post-script",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-pre-post-script",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-pre-post-script",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "oracle-params-vlan-params" {
+			var OracleParamsVlanParams *backuprecoveryv1.VlanParams
+			err, msg := deserialize.Model(
+				r.OracleParamsVlanParams,
+				"oracle-params-vlan-params",
+				"VlanParams",
+				backuprecoveryv1.UnmarshalVlanParams,
+				&OracleParamsVlanParams,
+			)
+			r.utils.HandleError(err, msg)
+			OracleParamsHelper.VlanParams = OracleParamsVlanParams
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParamsVlanParams, `{"fields":["disableVlan","vlanId","interfaceName"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params-vlan-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-vlan-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-vlan-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "sap-hana-params-concurrency" {
+			SapHanaParamsHelper.Concurrency = core.Int64Ptr(r.SapHanaParamsConcurrency)
+		}
+		if flag.Name == "sap-hana-params-delta" {
+			SapHanaParamsHelper.Delta = core.StringPtr(r.SapHanaParamsDelta)
+		}
+		if flag.Name == "sap-hana-params-exclude-object-ids" {
+			var SapHanaParamsExcludeObjectIds []int64
+			err, msg := deserialize.List(r.SapHanaParamsExcludeObjectIds, "sap-hana-params-exclude-object-ids", "JSON", &SapHanaParamsExcludeObjectIds)
+			r.utils.HandleError(err, msg)
+			SapHanaParamsHelper.ExcludeObjectIds = SapHanaParamsExcludeObjectIds
+		}
+		if flag.Name == "sap-hana-params-objects" {
+			var SapHanaParamsObjects []backuprecoveryv1.UdaProtectionGroupObjectParams
+			err, msg := deserialize.ModelSlice(
+				r.SapHanaParamsObjects,
+				"sap-hana-params-objects",
+				"UdaProtectionGroupObjectParams",
+				backuprecoveryv1.UnmarshalUdaProtectionGroupObjectParams,
+				&SapHanaParamsObjects,
+			)
+			r.utils.HandleError(err, msg)
+			SapHanaParamsHelper.Objects = SapHanaParamsObjects
+			extraFieldPaths, err := r.utils.ValidateJSON(r.SapHanaParamsObjects, `{"fields":["name","id"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "sap-hana-params-objects",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params-objects",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params-objects",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "sap-hana-params-source-id" {
+			SapHanaParamsHelper.SourceID = core.Int64Ptr(r.SapHanaParamsSourceID)
 		}
 		if flag.Name == "physical-params-protection-type" {
 			PhysicalParamsHelper.ProtectionType = core.StringPtr(r.PhysicalParamsProtectionType)
@@ -5221,6 +5830,9 @@ func (r *CreateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 				}))
 			}
 		}
+		if flag.Name == "kubernetes-params-cluster-scoped-resource-inclusion-policy" {
+			KubernetesParamsHelper.ClusterScopedResourceInclusionPolicy = core.StringPtr(r.KubernetesParamsClusterScopedResourceInclusionPolicy)
+		}
 		if flag.Name == "kubernetes-params-enable-indexing" {
 			KubernetesParamsHelper.EnableIndexing = core.BoolPtr(r.KubernetesParamsEnableIndexing)
 		}
@@ -5315,7 +5927,7 @@ func (r *CreateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 			)
 			r.utils.HandleError(err, msg)
 			KubernetesParamsHelper.Objects = KubernetesParamsObjects
-			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParamsObjects, `{"schemas":{"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"KubernetesHook":["commands","container","failOnError","timeout"],"ResourceInstance":["entityId","name"],"QuiesceRule":["podSelectorLabels#KubernetesLabel","postSnapshotHooks#KubernetesHook","preSnapshotHooks#KubernetesHook"],"QuiesceGroup":["quiesceMode","quiesceRules#QuiesceRule"],"KubernetesPvcInfo":["metadataOnly"],"KubernetesLabel":[]},"fields":["includeParams#KubernetesFilterParams","failBackupOnHookFailure","excludedResources","includePvcs#KubernetesPvcInfo","excludeParams#KubernetesFilterParams","quiesceGroups#QuiesceGroup","id","excludePvcs#KubernetesPvcInfo","includedResources","backupOnlyPvc"]}`)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParamsObjects, `{"schemas":{"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"KubernetesHook":["commands","container","failOnError","timeout"],"ResourceInstance":["entityId","name"],"QuiesceRule":["podSelectorLabels#KubernetesLabel","postSnapshotHooks#KubernetesHook","preSnapshotHooks#KubernetesHook"],"QuiesceGroup":["quiesceMode","quiesceRules#QuiesceRule"],"KubernetesPvcInfo":[],"KubernetesLabel":[]},"fields":["includeParams#KubernetesFilterParams","failBackupOnHookFailure","excludedResources","includePvcs#KubernetesPvcInfo","excludeParams#KubernetesFilterParams","quiesceGroups#QuiesceGroup","id","excludePvcs#KubernetesPvcInfo","includedResources","backupOnlyPvc"]}`)
 			if err != nil {
 				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
 					"FLAG_NAME": "kubernetes-params-objects",
@@ -5391,8 +6003,38 @@ func (r *CreateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 			r.utils.HandleError(flagErr, "")
 		}
 	}
+	if !reflect.ValueOf(*Db2ParamsHelper).IsZero() {
+		if (OptionsModel.Db2Params == nil) {
+			OptionsModel.SetDb2Params(Db2ParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "Db2Params",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
+	if !reflect.ValueOf(*OracleParamsHelper).IsZero() {
+		if (OptionsModel.OracleParams == nil) {
+			OptionsModel.SetOracleParams(OracleParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "OracleParams",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
+	if !reflect.ValueOf(*SapHanaParamsHelper).IsZero() {
+		if (OptionsModel.SapHanaParams == nil) {
+			OptionsModel.SetSapHanaParams(SapHanaParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "SapHanaParams",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
 	if !reflect.ValueOf(*PhysicalParamsHelper).IsZero() {
-		if OptionsModel.PhysicalParams == nil {
+		if (OptionsModel.PhysicalParams == nil) {
 			OptionsModel.SetPhysicalParams(PhysicalParamsHelper)
 		} else {
 			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
@@ -5402,7 +6044,7 @@ func (r *CreateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 		}
 	}
 	if !reflect.ValueOf(*MssqlParamsHelper).IsZero() {
-		if OptionsModel.MssqlParams == nil {
+		if (OptionsModel.MssqlParams == nil) {
 			OptionsModel.SetMssqlParams(MssqlParamsHelper)
 		} else {
 			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
@@ -5412,11 +6054,11 @@ func (r *CreateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 		}
 	}
 	if !reflect.ValueOf(*KubernetesParamsHelper).IsZero() {
-		if OptionsModel.KubernetesParams == nil {
+		if (OptionsModel.KubernetesParams == nil) {
 			OptionsModel.SetKubernetesParams(KubernetesParamsHelper)
 		} else {
 			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
-				"FLAG_NAME": "kubernetes-params",
+				"FLAG_NAME": "KubernetesParams",
 			}))
 			r.utils.HandleError(flagErr, "")
 		}
@@ -5462,6 +6104,9 @@ func (r *CreateProtectionGroupCommandRunner) MakeRequest(OptionsModel backupreco
 		"invalidEntities",
 		"numProtectedObjects",
 		"advancedConfigs",
+		"db2Params",
+		"oracleParams",
+		"sapHanaParams",
 		"physicalParams",
 		"mssqlParams",
 		"kubernetesParams",
@@ -5604,6 +6249,9 @@ func (r *GetProtectionGroupByIDCommandRunner) MakeRequest(OptionsModel backuprec
 		"invalidEntities",
 		"numProtectedObjects",
 		"advancedConfigs",
+		"db2Params",
+		"oracleParams",
+		"sapHanaParams",
 		"physicalParams",
 		"mssqlParams",
 		"kubernetesParams",
@@ -5643,24 +6291,47 @@ type UpdateProtectionGroupCommandRunner struct {
 	IsPaused                                                bool
 	PausedNote                                              string
 	AdvancedConfigs                                         string
-	PhysicalParams                                          string
-	MssqlParams                                             string
-	KubernetesParams                                        string
-	StartTimeHour                                           int64
-	StartTimeMinute                                         int64
-	StartTimeTimeZone                                       string
-	AlertPolicyBackupRunStatus                              string
-	AlertPolicyAlertTargets                                 string
-	AlertPolicyRaiseObjectLevelFailureAlert                 bool
+	Db2Params string
+	OracleParams string
+	SapHanaParams string
+	PhysicalParams string
+	MssqlParams string
+	KubernetesParams string
+	StartTimeHour int64
+	StartTimeMinute int64
+	StartTimeTimeZone string
+	AlertPolicyBackupRunStatus string
+	AlertPolicyAlertTargets string
+	AlertPolicyRaiseObjectLevelFailureAlert bool
 	AlertPolicyRaiseObjectLevelFailureAlertAfterLastAttempt bool
 	AlertPolicyRaiseObjectLevelFailureAlertAfterEachAttempt bool
-	PhysicalParamsProtectionType                            string
-	PhysicalParamsVolumeProtectionTypeParams                string
-	PhysicalParamsFileProtectionTypeParams                  string
-	MssqlParamsFileProtectionTypeParams                     string
-	MssqlParamsNativeProtectionTypeParams                   string
-	MssqlParamsProtectionType                               string
-	MssqlParamsVolumeProtectionTypeParams                   string
+	Db2ParamsBackupJobArguments string
+	Db2ParamsConcurrency int64
+	Db2ParamsExcludeObjectIds string
+	Db2ParamsMounts int64
+	Db2ParamsObjects string
+	Db2ParamsSourceID int64
+	OracleParamsFullAutoKillTimeoutSecs int64
+	OracleParamsIncrAutoKillTimeoutSecs int64
+	OracleParamsLogAutoKillTimeoutSecs int64
+	OracleParamsNfsProtocol string
+	OracleParamsObjects string
+	OracleParamsPersistMountpoints bool
+	OracleParamsPrePostScript string
+	OracleParamsVlanParams string
+	SapHanaParamsConcurrency int64
+	SapHanaParamsDelta string
+	SapHanaParamsExcludeObjectIds string
+	SapHanaParamsObjects string
+	SapHanaParamsSourceID int64
+	PhysicalParamsProtectionType string
+	PhysicalParamsVolumeProtectionTypeParams string
+	PhysicalParamsFileProtectionTypeParams string
+	MssqlParamsFileProtectionTypeParams string
+	MssqlParamsNativeProtectionTypeParams string
+	MssqlParamsProtectionType string
+	MssqlParamsVolumeProtectionTypeParams string
+	KubernetesParamsClusterScopedResourceInclusionPolicy string
 	KubernetesParamsEnableIndexing                          bool
 	KubernetesParamsExcludeLabelIds                         string
 	KubernetesParamsExcludeObjectIds                        string
@@ -5710,9 +6381,12 @@ func GetUpdateProtectionGroupCommand(r *UpdateProtectionGroupCommandRunner) *cob
 	 --is-paused=true \
     --paused-note exampleString \
 	 --advanced-configs '[{"key": "configKey", "value": "configValue"}]' \
-	 --physical-params '{"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}' \
-	 --mssql-params '{"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}' \
-    --kubernetes-params '{"enableIndexing": true, "excludeLabelIds": [26,27,26,27],[26,27, 26,27], "excludeObjectIds": [26,27], "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "labelIds": [26,27,26,27],[26,27, 26,27], "leverageCSISnapshot": true, "nonSnapshotBackup": true, "objects": [{"backupOnlyPvc": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "excludePvcs": [{"metadataOnly": true}], "excludedResources": ["exampleString","anotherTestString"], "failBackupOnHookFailure": true, "id": 26, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "includePvcs": [{"metadataOnly": true}], "includedResources": ["exampleString","anotherTestString"], "quiesceGroups": [{"quiesceMode": "kQuiesceTogether", "quiesceRules": [{"podSelectorLabels": [{}], "postSnapshotHooks": [{"commands": ["exampleString","anotherTestString"], "container": "exampleString", "failOnError": true, "timeout": 26}], "preSnapshotHooks": [{"commands": ["exampleString","anotherTestString"], "container": "exampleString", "failOnError": true, "timeout": 26}]}]}]}], "performSourceSideDeduplication": true, "snapshotTimeoutSeconds": 38, "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "volumeBackupFailure": true}'`,
+    --db2-params '{"backupJobArguments": [{"key": "configKey", "value": "configValue"}], "concurrency": 8, "excludeObjectIds": [26,27], "mounts": 1, "objects": [{"id": 26, "name": "exampleString"}], "sourceId": 26}' \
+    --oracle-params '{"fullAutoKillTimeoutSecs": 26, "incrAutoKillTimeoutSecs": 26, "logAutoKillTimeoutSecs": 26, "nfsProtocol": "kNoProtocol", "objects": [{"dbParams": [{"databaseId": 26, "dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "exampleString", "password": "exampleString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "exampleString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "exampleString", "viewFsPath": "exampleString", "vipList": ["exampleString","anotherTestString"], "vlanInfoList": [{"gateway": "exampleString", "id": 38, "ipList": ["exampleString","anotherTestString"], "subnetIp": "exampleString"}]}}], "databaseUniqueName": "exampleString", "databaseUuid": "exampleString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}]}], "sourceId": 26}], "persistMountpoints": true, "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}}' \
+    --sap-hana-params '{"concurrency": 8, "delta": "exampleString", "excludeObjectIds": [26,27], "objects": [{"id": 26, "name": "exampleString"}], "sourceId": 26}' \
+    --physical-params '{"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}' \
+    --mssql-params '{"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "exampleString", "params": "exampleString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}' \
+    --kubernetes-params '{"clusterScopedResourceInclusionPolicy": "kIncludeAll", "enableIndexing": true, "excludeLabelIds": [26,27,26,27],[26,27, 26,27], "excludeObjectIds": [26,27], "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "labelIds": [26,27,26,27],[26,27, 26,27], "leverageCSISnapshot": true, "nonSnapshotBackup": true, "objects": [{"backupOnlyPvc": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "excludePvcs": [{}], "excludedResources": ["exampleString","anotherTestString"], "failBackupOnHookFailure": true, "id": 26, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "includePvcs": [{}], "includedResources": ["exampleString","anotherTestString"], "quiesceGroups": [{"quiesceMode": "kQuiesceTogether", "quiesceRules": [{"podSelectorLabels": [{}], "postSnapshotHooks": [{"commands": ["exampleString","anotherTestString"], "container": "exampleString", "failOnError": true, "timeout": 26}], "preSnapshotHooks": [{"commands": ["exampleString","anotherTestString"], "container": "exampleString", "failOnError": true, "timeout": 26}]}]}]}], "snapshotTimeoutSeconds": 38, "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "volumeBackupFailure": true}'`,
 	}
 
 	cmd.Flags().StringVarP(&r.ID, "id", "", "", translation.T("backup-recovery-protection-group-update-id-flag-description"))
@@ -5733,6 +6407,9 @@ func GetUpdateProtectionGroupCommand(r *UpdateProtectionGroupCommandRunner) *cob
 	cmd.Flags().BoolVarP(&r.IsPaused, "is-paused", "", false, translation.T("backup-recovery-protection-group-update-is-paused-flag-description"))
 	cmd.Flags().StringVarP(&r.PausedNote, "paused-note", "", "", translation.T("backup-recovery-protection-group-update-paused-note-flag-description"))
 	cmd.Flags().StringVarP(&r.AdvancedConfigs, "advanced-configs", "", "", translation.T("backup-recovery-protection-group-update-advanced-configs-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2Params, "db2-params", "", "", translation.T("backup-recovery-protection-group-update-db2-params-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParams, "oracle-params", "", "", translation.T("backup-recovery-protection-group-update-oracle-params-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParams, "sap-hana-params", "", "", translation.T("backup-recovery-protection-group-update-sap-hana-params-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParams, "physical-params", "", "", translation.T("backup-recovery-protection-group-update-physical-params-flag-description"))
 	cmd.Flags().StringVarP(&r.MssqlParams, "mssql-params", "", "", translation.T("backup-recovery-protection-group-update-mssql-params-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParams, "kubernetes-params", "", "", translation.T("backup-recovery-protection-group-update-kubernetes-params-flag-description"))
@@ -5744,6 +6421,25 @@ func GetUpdateProtectionGroupCommand(r *UpdateProtectionGroupCommandRunner) *cob
 	cmd.Flags().BoolVarP(&r.AlertPolicyRaiseObjectLevelFailureAlert, "alert-policy-raise-object-level-failure-alert", "", false, translation.T("backup-recovery-protection-group-update-alert-policy-raise-object-level-failure-alert-flag-description"))
 	cmd.Flags().BoolVarP(&r.AlertPolicyRaiseObjectLevelFailureAlertAfterLastAttempt, "alert-policy-raise-object-level-failure-alert-after-last-attempt", "", false, translation.T("backup-recovery-protection-group-update-alert-policy-raise-object-level-failure-alert-after-last-attempt-flag-description"))
 	cmd.Flags().BoolVarP(&r.AlertPolicyRaiseObjectLevelFailureAlertAfterEachAttempt, "alert-policy-raise-object-level-failure-alert-after-each-attempt", "", false, translation.T("backup-recovery-protection-group-update-alert-policy-raise-object-level-failure-alert-after-each-attempt-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2ParamsBackupJobArguments, "db2-params-backup-job-arguments", "", "", translation.T("backup-recovery-protection-group-update-db2-params-backup-job-arguments-flag-description"))
+	cmd.Flags().Int64VarP(&r.Db2ParamsConcurrency, "db2-params-concurrency", "", 0, translation.T("backup-recovery-protection-group-update-db2-params-concurrency-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2ParamsExcludeObjectIds, "db2-params-exclude-object-ids", "", "", translation.T("backup-recovery-protection-group-update-db2-params-exclude-object-ids-flag-description"))
+	cmd.Flags().Int64VarP(&r.Db2ParamsMounts, "db2-params-mounts", "", 0, translation.T("backup-recovery-protection-group-update-db2-params-mounts-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2ParamsObjects, "db2-params-objects", "", "", translation.T("backup-recovery-protection-group-update-db2-params-objects-flag-description"))
+	cmd.Flags().Int64VarP(&r.Db2ParamsSourceID, "db2-params-source-id", "", 0, translation.T("backup-recovery-protection-group-update-db2-params-source-id-flag-description"))
+	cmd.Flags().Int64VarP(&r.OracleParamsFullAutoKillTimeoutSecs, "oracle-params-full-auto-kill-timeout-secs", "", 0, translation.T("backup-recovery-protection-group-update-oracle-params-full-auto-kill-timeout-secs-flag-description"))
+	cmd.Flags().Int64VarP(&r.OracleParamsIncrAutoKillTimeoutSecs, "oracle-params-incr-auto-kill-timeout-secs", "", 0, translation.T("backup-recovery-protection-group-update-oracle-params-incr-auto-kill-timeout-secs-flag-description"))
+	cmd.Flags().Int64VarP(&r.OracleParamsLogAutoKillTimeoutSecs, "oracle-params-log-auto-kill-timeout-secs", "", 0, translation.T("backup-recovery-protection-group-update-oracle-params-log-auto-kill-timeout-secs-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsNfsProtocol, "oracle-params-nfs-protocol", "", "", translation.T("backup-recovery-protection-group-update-oracle-params-nfs-protocol-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsObjects, "oracle-params-objects", "", "", translation.T("backup-recovery-protection-group-update-oracle-params-objects-flag-description"))
+	cmd.Flags().BoolVarP(&r.OracleParamsPersistMountpoints, "oracle-params-persist-mountpoints", "", false, translation.T("backup-recovery-protection-group-update-oracle-params-persist-mountpoints-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsPrePostScript, "oracle-params-pre-post-script", "", "", translation.T("backup-recovery-protection-group-update-oracle-params-pre-post-script-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsVlanParams, "oracle-params-vlan-params", "", "", translation.T("backup-recovery-protection-group-update-oracle-params-vlan-params-flag-description"))
+	cmd.Flags().Int64VarP(&r.SapHanaParamsConcurrency, "sap-hana-params-concurrency", "", 0, translation.T("backup-recovery-protection-group-update-sap-hana-params-concurrency-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsDelta, "sap-hana-params-delta", "", "", translation.T("backup-recovery-protection-group-update-sap-hana-params-delta-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsExcludeObjectIds, "sap-hana-params-exclude-object-ids", "", "", translation.T("backup-recovery-protection-group-update-sap-hana-params-exclude-object-ids-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsObjects, "sap-hana-params-objects", "", "", translation.T("backup-recovery-protection-group-update-sap-hana-params-objects-flag-description"))
+	cmd.Flags().Int64VarP(&r.SapHanaParamsSourceID, "sap-hana-params-source-id", "", 0, translation.T("backup-recovery-protection-group-update-sap-hana-params-source-id-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsProtectionType, "physical-params-protection-type", "", "", translation.T("backup-recovery-protection-group-update-physical-params-protection-type-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsVolumeProtectionTypeParams, "physical-params-volume-protection-type-params", "", "", translation.T("backup-recovery-protection-group-update-physical-params-volume-protection-type-params-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsFileProtectionTypeParams, "physical-params-file-protection-type-params", "", "", translation.T("backup-recovery-protection-group-update-physical-params-file-protection-type-params-flag-description"))
@@ -5751,6 +6447,7 @@ func GetUpdateProtectionGroupCommand(r *UpdateProtectionGroupCommandRunner) *cob
 	cmd.Flags().StringVarP(&r.MssqlParamsNativeProtectionTypeParams, "mssql-params-native-protection-type-params", "", "", translation.T("backup-recovery-protection-group-update-mssql-params-native-protection-type-params-flag-description"))
 	cmd.Flags().StringVarP(&r.MssqlParamsProtectionType, "mssql-params-protection-type", "", "", translation.T("backup-recovery-protection-group-update-mssql-params-protection-type-flag-description"))
 	cmd.Flags().StringVarP(&r.MssqlParamsVolumeProtectionTypeParams, "mssql-params-volume-protection-type-params", "", "", translation.T("backup-recovery-protection-group-update-mssql-params-volume-protection-type-params-flag-description"))
+	cmd.Flags().StringVarP(&r.KubernetesParamsClusterScopedResourceInclusionPolicy, "kubernetes-params-cluster-scoped-resource-inclusion-policy", "", "", translation.T("backup-recovery-protection-group-update-kubernetes-params-cluster-scoped-resource-inclusion-policy-flag-description"))
 	cmd.Flags().BoolVarP(&r.KubernetesParamsEnableIndexing, "kubernetes-params-enable-indexing", "", false, translation.T("backup-recovery-protection-group-update-kubernetes-params-enable-indexing-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsExcludeLabelIds, "kubernetes-params-exclude-label-ids", "", "", translation.T("backup-recovery-protection-group-update-kubernetes-params-exclude-label-ids-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParamsExcludeObjectIds, "kubernetes-params-exclude-object-ids", "", "", translation.T("backup-recovery-protection-group-update-kubernetes-params-exclude-object-ids-flag-description"))
@@ -5787,6 +6484,9 @@ func (r *UpdateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 	OptionsModel := backuprecoveryv1.UpdateProtectionGroupOptions{}
 	StartTimeHelper := &backuprecoveryv1.TimeOfDay{}
 	AlertPolicyHelper := &backuprecoveryv1.ProtectionGroupAlertingPolicy{}
+	Db2ParamsHelper := &backuprecoveryv1.DB2ProtectionGroupParams{}
+	OracleParamsHelper := &backuprecoveryv1.OracleProtectionGroupParams{}
+	SapHanaParamsHelper := &backuprecoveryv1.SapHanaProtectionGroupParams{}
 	PhysicalParamsHelper := &backuprecoveryv1.PhysicalProtectionGroupParams{}
 	MssqlParamsHelper := &backuprecoveryv1.MSSQLProtectionGroupParams{}
 	KubernetesParamsHelper := &backuprecoveryv1.KubernetesProtectionGroupParams{}
@@ -5949,6 +6649,90 @@ func (r *UpdateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 				}))
 			}
 		}
+		if flag.Name == "db2-params" {
+			var Db2Params *backuprecoveryv1.DB2ProtectionGroupParams
+			err, msg := deserialize.Model(
+				r.Db2Params,
+				"db2-params",
+				"DB2ProtectionGroupParams",
+				backuprecoveryv1.UnmarshalDB2ProtectionGroupParams,
+				&Db2Params,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetDb2Params(Db2Params)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.Db2Params, `{"schemas":{"UdaProtectionGroupObjectParams":["id","name"],"KeyValuePair":["key","value"]},"fields":["sourceId","excludeObjectIds","mounts","backupJobArguments#KeyValuePair","concurrency","objects#UdaProtectionGroupObjectParams"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "db2-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "db2-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "db2-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "oracle-params" {
+			var OracleParams *backuprecoveryv1.OracleProtectionGroupParams
+			err, msg := deserialize.Model(
+				r.OracleParams,
+				"oracle-params",
+				"OracleProtectionGroupParams",
+				backuprecoveryv1.UnmarshalOracleProtectionGroupParams,
+				&OracleParams,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetOracleParams(OracleParams)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParams, `{"schemas":{"OracleSbtHostParams":["sbtLibraryPath","viewFsPath","vipList","vlanInfoList#OracleVlanInfo"],"OracleVlanInfo":["gateway","id","ipList","subnetIp"],"OracleDbChannel":["archiveLogRetentionDays","archiveLogRetentionHours","credentials#Credentials","databaseNodeList#OracleDatabaseHost","databaseUniqueName","databaseUuid","defaultChannelCount","dgRoleBasedBackup#DgRoleBasedBackup","enableDgPrimaryBackup","maxHostCount","rmanBackupType"],"DgRoleBasedBackup":["allowBackupArchivelogOnAnyRole","backupOnDgRole"],"CommonPostBackupScriptParams":["path","params","timeoutSecs","isActive"],"OracleProtectionGroupObjectParams":["dbParams#OracleProtectionGroupDbParams","sourceId"],"CommonPreBackupScriptParams":["path","params","timeoutSecs","isActive","continueOnError"],"VlanParams":["disableVlan","interfaceName","vlanId"],"OracleDatabaseHost":["channelCount","hostId","port","sbtHostParams#OracleSbtHostParams"],"OracleProtectionGroupDbParams":["databaseId","dbChannels#OracleDbChannel"],"PrePostScriptParams":["preScript#CommonPreBackupScriptParams","postScript#CommonPostBackupScriptParams"],"Credentials":["username","password"]},"fields":["fullAutoKillTimeoutSecs","logAutoKillTimeoutSecs","persistMountpoints","objects#OracleProtectionGroupObjectParams","prePostScript#PrePostScriptParams","vlanParams#VlanParams","nfsProtocol","incrAutoKillTimeoutSecs"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "sap-hana-params" {
+			var SapHanaParams *backuprecoveryv1.SapHanaProtectionGroupParams
+			err, msg := deserialize.Model(
+				r.SapHanaParams,
+				"sap-hana-params",
+				"SapHanaProtectionGroupParams",
+				backuprecoveryv1.UnmarshalSapHanaProtectionGroupParams,
+				&SapHanaParams,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetSapHanaParams(SapHanaParams)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.SapHanaParams, `{"schemas":{"UdaProtectionGroupObjectParams":["id","name"]},"fields":["sourceId","excludeObjectIds","delta","concurrency","objects#UdaProtectionGroupObjectParams"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "sap-hana-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
 		if flag.Name == "physical-params" {
 			var PhysicalParams *backuprecoveryv1.PhysicalProtectionGroupParams
 			err, msg := deserialize.Model(
@@ -6016,7 +6800,7 @@ func (r *UpdateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 			)
 			r.utils.HandleError(err, msg)
 			OptionsModel.SetKubernetesParams(KubernetesParams)
-			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParams, `{"schemas":{"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"VlanParams":["disableVlan","interfaceName","vlanId"],"KubernetesHook":["commands","container","failOnError","timeout"],"ResourceInstance":["entityId","name"],"QuiesceRule":["podSelectorLabels#KubernetesLabel","postSnapshotHooks#KubernetesHook","preSnapshotHooks#KubernetesHook"],"KubernetesProtectionGroupObjectParams":["backupOnlyPvc","excludeParams#KubernetesFilterParams","excludePvcs#KubernetesPvcInfo","excludedResources","failBackupOnHookFailure","id","includeParams#KubernetesFilterParams","includePvcs#KubernetesPvcInfo","includedResources","quiesceGroups#QuiesceGroup"],"QuiesceGroup":["quiesceMode","quiesceRules#QuiesceRule"],"KubernetesPvcInfo":["metadataOnly"],"KubernetesLabel":[]},"fields":["includeParams#KubernetesFilterParams","excludeObjectIds","enableIndexing","volumeBackupFailure","snapshotTimeoutSeconds","performSourceSideDeduplication","nonSnapshotBackup","leverageCSISnapshot","excludeLabelIds","labelIds","excludeParams#KubernetesFilterParams","objects#KubernetesProtectionGroupObjectParams","vlanParams#VlanParams"]}`)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParams, `{"schemas":{"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"VlanParams":["disableVlan","interfaceName","vlanId"],"KubernetesHook":["commands","container","failOnError","timeout"],"ResourceInstance":["entityId","name"],"QuiesceRule":["podSelectorLabels#KubernetesLabel","postSnapshotHooks#KubernetesHook","preSnapshotHooks#KubernetesHook"],"KubernetesProtectionGroupObjectParams":["backupOnlyPvc","excludeParams#KubernetesFilterParams","excludePvcs#KubernetesPvcInfo","excludedResources","failBackupOnHookFailure","id","includeParams#KubernetesFilterParams","includePvcs#KubernetesPvcInfo","includedResources","quiesceGroups#QuiesceGroup"],"QuiesceGroup":["quiesceMode","quiesceRules#QuiesceRule"],"KubernetesPvcInfo":[],"KubernetesLabel":[]},"fields":["includeParams#KubernetesFilterParams","excludeObjectIds","enableIndexing","volumeBackupFailure","snapshotTimeoutSeconds","clusterScopedResourceInclusionPolicy","nonSnapshotBackup","leverageCSISnapshot","excludeLabelIds","labelIds","excludeParams#KubernetesFilterParams","objects#KubernetesProtectionGroupObjectParams","vlanParams#VlanParams"]}`)
 			if err != nil {
 				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
 					"FLAG_NAME": "kubernetes-params",
@@ -6084,6 +6868,219 @@ func (r *UpdateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 		}
 		if flag.Name == "alert-policy-raise-object-level-failure-alert-after-each-attempt" {
 			AlertPolicyHelper.RaiseObjectLevelFailureAlertAfterEachAttempt = core.BoolPtr(r.AlertPolicyRaiseObjectLevelFailureAlertAfterEachAttempt)
+		}
+		if flag.Name == "db2-params-backup-job-arguments" {
+			var Db2ParamsBackupJobArguments []backuprecoveryv1.KeyValuePair
+			err, msg := deserialize.ModelSlice(
+				r.Db2ParamsBackupJobArguments,
+				"db2-params-backup-job-arguments",
+				"KeyValuePair",
+				backuprecoveryv1.UnmarshalKeyValuePair,
+				&Db2ParamsBackupJobArguments,
+			)
+			r.utils.HandleError(err, msg)
+			Db2ParamsHelper.BackupJobArguments = Db2ParamsBackupJobArguments
+			extraFieldPaths, err := r.utils.ValidateJSON(r.Db2ParamsBackupJobArguments, `{"fields":["value","key"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "db2-params-backup-job-arguments",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "db2-params-backup-job-arguments",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "db2-params-backup-job-arguments",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "db2-params-concurrency" {
+			Db2ParamsHelper.Concurrency = core.Int64Ptr(r.Db2ParamsConcurrency)
+		}
+		if flag.Name == "db2-params-exclude-object-ids" {
+			var Db2ParamsExcludeObjectIds []int64
+			err, msg := deserialize.List(r.Db2ParamsExcludeObjectIds, "db2-params-exclude-object-ids", "JSON", &Db2ParamsExcludeObjectIds)
+			r.utils.HandleError(err, msg)
+			Db2ParamsHelper.ExcludeObjectIds = Db2ParamsExcludeObjectIds
+		}
+		if flag.Name == "db2-params-mounts" {
+			Db2ParamsHelper.Mounts = core.Int64Ptr(r.Db2ParamsMounts)
+		}
+		if flag.Name == "db2-params-objects" {
+			var Db2ParamsObjects []backuprecoveryv1.UdaProtectionGroupObjectParams
+			err, msg := deserialize.ModelSlice(
+				r.Db2ParamsObjects,
+				"db2-params-objects",
+				"UdaProtectionGroupObjectParams",
+				backuprecoveryv1.UnmarshalUdaProtectionGroupObjectParams,
+				&Db2ParamsObjects,
+			)
+			r.utils.HandleError(err, msg)
+			Db2ParamsHelper.Objects = Db2ParamsObjects
+			extraFieldPaths, err := r.utils.ValidateJSON(r.Db2ParamsObjects, `{"fields":["name","id"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "db2-params-objects",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "db2-params-objects",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "db2-params-objects",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "db2-params-source-id" {
+			Db2ParamsHelper.SourceID = core.Int64Ptr(r.Db2ParamsSourceID)
+		}
+		if flag.Name == "oracle-params-full-auto-kill-timeout-secs" {
+			OracleParamsHelper.FullAutoKillTimeoutSecs = core.Int64Ptr(r.OracleParamsFullAutoKillTimeoutSecs)
+		}
+		if flag.Name == "oracle-params-incr-auto-kill-timeout-secs" {
+			OracleParamsHelper.IncrAutoKillTimeoutSecs = core.Int64Ptr(r.OracleParamsIncrAutoKillTimeoutSecs)
+		}
+		if flag.Name == "oracle-params-log-auto-kill-timeout-secs" {
+			OracleParamsHelper.LogAutoKillTimeoutSecs = core.Int64Ptr(r.OracleParamsLogAutoKillTimeoutSecs)
+		}
+		if flag.Name == "oracle-params-nfs-protocol" {
+			OracleParamsHelper.NfsProtocol = core.StringPtr(r.OracleParamsNfsProtocol)
+		}
+		if flag.Name == "oracle-params-objects" {
+			var OracleParamsObjects []backuprecoveryv1.OracleProtectionGroupObjectParams
+			err, msg := deserialize.ModelSlice(
+				r.OracleParamsObjects,
+				"oracle-params-objects",
+				"OracleProtectionGroupObjectParams",
+				backuprecoveryv1.UnmarshalOracleProtectionGroupObjectParams,
+				&OracleParamsObjects,
+			)
+			r.utils.HandleError(err, msg)
+			OracleParamsHelper.Objects = OracleParamsObjects
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParamsObjects, `{"schemas":{"OracleDatabaseHost":["channelCount","hostId","port","sbtHostParams#OracleSbtHostParams"],"OracleSbtHostParams":["sbtLibraryPath","viewFsPath","vipList","vlanInfoList#OracleVlanInfo"],"OracleVlanInfo":["gateway","id","ipList","subnetIp"],"OracleDbChannel":["archiveLogRetentionDays","archiveLogRetentionHours","credentials#Credentials","databaseNodeList#OracleDatabaseHost","databaseUniqueName","databaseUuid","defaultChannelCount","dgRoleBasedBackup#DgRoleBasedBackup","enableDgPrimaryBackup","maxHostCount","rmanBackupType"],"OracleProtectionGroupDbParams":["databaseId","dbChannels#OracleDbChannel"],"DgRoleBasedBackup":["allowBackupArchivelogOnAnyRole","backupOnDgRole"],"Credentials":["username","password"]},"fields":["sourceId","dbParams#OracleProtectionGroupDbParams"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params-objects",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-objects",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-objects",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "oracle-params-persist-mountpoints" {
+			OracleParamsHelper.PersistMountpoints = core.BoolPtr(r.OracleParamsPersistMountpoints)
+		}
+		if flag.Name == "oracle-params-pre-post-script" {
+			var OracleParamsPrePostScript *backuprecoveryv1.PrePostScriptParams
+			err, msg := deserialize.Model(
+				r.OracleParamsPrePostScript,
+				"oracle-params-pre-post-script",
+				"PrePostScriptParams",
+				backuprecoveryv1.UnmarshalPrePostScriptParams,
+				&OracleParamsPrePostScript,
+			)
+			r.utils.HandleError(err, msg)
+			OracleParamsHelper.PrePostScript = OracleParamsPrePostScript
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParamsPrePostScript, `{"schemas":{"CommonPreBackupScriptParams":["path","params","timeoutSecs","isActive","continueOnError"],"CommonPostBackupScriptParams":["path","params","timeoutSecs","isActive"]},"fields":["postScript#CommonPostBackupScriptParams","preScript#CommonPreBackupScriptParams"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params-pre-post-script",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-pre-post-script",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-pre-post-script",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "oracle-params-vlan-params" {
+			var OracleParamsVlanParams *backuprecoveryv1.VlanParams
+			err, msg := deserialize.Model(
+				r.OracleParamsVlanParams,
+				"oracle-params-vlan-params",
+				"VlanParams",
+				backuprecoveryv1.UnmarshalVlanParams,
+				&OracleParamsVlanParams,
+			)
+			r.utils.HandleError(err, msg)
+			OracleParamsHelper.VlanParams = OracleParamsVlanParams
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParamsVlanParams, `{"fields":["disableVlan","vlanId","interfaceName"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params-vlan-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-vlan-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-vlan-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "sap-hana-params-concurrency" {
+			SapHanaParamsHelper.Concurrency = core.Int64Ptr(r.SapHanaParamsConcurrency)
+		}
+		if flag.Name == "sap-hana-params-delta" {
+			SapHanaParamsHelper.Delta = core.StringPtr(r.SapHanaParamsDelta)
+		}
+		if flag.Name == "sap-hana-params-exclude-object-ids" {
+			var SapHanaParamsExcludeObjectIds []int64
+			err, msg := deserialize.List(r.SapHanaParamsExcludeObjectIds, "sap-hana-params-exclude-object-ids", "JSON", &SapHanaParamsExcludeObjectIds)
+			r.utils.HandleError(err, msg)
+			SapHanaParamsHelper.ExcludeObjectIds = SapHanaParamsExcludeObjectIds
+		}
+		if flag.Name == "sap-hana-params-objects" {
+			var SapHanaParamsObjects []backuprecoveryv1.UdaProtectionGroupObjectParams
+			err, msg := deserialize.ModelSlice(
+				r.SapHanaParamsObjects,
+				"sap-hana-params-objects",
+				"UdaProtectionGroupObjectParams",
+				backuprecoveryv1.UnmarshalUdaProtectionGroupObjectParams,
+				&SapHanaParamsObjects,
+			)
+			r.utils.HandleError(err, msg)
+			SapHanaParamsHelper.Objects = SapHanaParamsObjects
+			extraFieldPaths, err := r.utils.ValidateJSON(r.SapHanaParamsObjects, `{"fields":["name","id"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "sap-hana-params-objects",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params-objects",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params-objects",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "sap-hana-params-source-id" {
+			SapHanaParamsHelper.SourceID = core.Int64Ptr(r.SapHanaParamsSourceID)
 		}
 		if flag.Name == "physical-params-protection-type" {
 			PhysicalParamsHelper.ProtectionType = core.StringPtr(r.PhysicalParamsProtectionType)
@@ -6231,6 +7228,9 @@ func (r *UpdateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 				}))
 			}
 		}
+		if flag.Name == "kubernetes-params-cluster-scoped-resource-inclusion-policy" {
+			KubernetesParamsHelper.ClusterScopedResourceInclusionPolicy = core.StringPtr(r.KubernetesParamsClusterScopedResourceInclusionPolicy)
+		}
 		if flag.Name == "kubernetes-params-enable-indexing" {
 			KubernetesParamsHelper.EnableIndexing = core.BoolPtr(r.KubernetesParamsEnableIndexing)
 		}
@@ -6325,7 +7325,7 @@ func (r *UpdateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 			)
 			r.utils.HandleError(err, msg)
 			KubernetesParamsHelper.Objects = KubernetesParamsObjects
-			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParamsObjects, `{"schemas":{"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"KubernetesHook":["commands","container","failOnError","timeout"],"ResourceInstance":["entityId","name"],"QuiesceRule":["podSelectorLabels#KubernetesLabel","postSnapshotHooks#KubernetesHook","preSnapshotHooks#KubernetesHook"],"QuiesceGroup":["quiesceMode","quiesceRules#QuiesceRule"],"KubernetesPvcInfo":["metadataOnly"],"KubernetesLabel":[]},"fields":["includeParams#KubernetesFilterParams","failBackupOnHookFailure","excludedResources","includePvcs#KubernetesPvcInfo","excludeParams#KubernetesFilterParams","quiesceGroups#QuiesceGroup","id","excludePvcs#KubernetesPvcInfo","includedResources","backupOnlyPvc"]}`)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParamsObjects, `{"schemas":{"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"KubernetesHook":["commands","container","failOnError","timeout"],"ResourceInstance":["entityId","name"],"QuiesceRule":["podSelectorLabels#KubernetesLabel","postSnapshotHooks#KubernetesHook","preSnapshotHooks#KubernetesHook"],"QuiesceGroup":["quiesceMode","quiesceRules#QuiesceRule"],"KubernetesPvcInfo":[],"KubernetesLabel":[]},"fields":["includeParams#KubernetesFilterParams","failBackupOnHookFailure","excludedResources","includePvcs#KubernetesPvcInfo","excludeParams#KubernetesFilterParams","quiesceGroups#QuiesceGroup","id","excludePvcs#KubernetesPvcInfo","includedResources","backupOnlyPvc"]}`)
 			if err != nil {
 				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
 					"FLAG_NAME": "kubernetes-params-objects",
@@ -6401,8 +7401,38 @@ func (r *UpdateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 			r.utils.HandleError(flagErr, "")
 		}
 	}
+	if !reflect.ValueOf(*Db2ParamsHelper).IsZero() {
+		if (OptionsModel.Db2Params == nil) {
+			OptionsModel.SetDb2Params(Db2ParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "Db2Params",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
+	if !reflect.ValueOf(*OracleParamsHelper).IsZero() {
+		if (OptionsModel.OracleParams == nil) {
+			OptionsModel.SetOracleParams(OracleParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "OracleParams",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
+	if !reflect.ValueOf(*SapHanaParamsHelper).IsZero() {
+		if (OptionsModel.SapHanaParams == nil) {
+			OptionsModel.SetSapHanaParams(SapHanaParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "SapHanaParams",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
 	if !reflect.ValueOf(*PhysicalParamsHelper).IsZero() {
-		if OptionsModel.PhysicalParams == nil {
+		if (OptionsModel.PhysicalParams == nil) {
 			OptionsModel.SetPhysicalParams(PhysicalParamsHelper)
 		} else {
 			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
@@ -6412,7 +7442,7 @@ func (r *UpdateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 		}
 	}
 	if !reflect.ValueOf(*MssqlParamsHelper).IsZero() {
-		if OptionsModel.MssqlParams == nil {
+		if (OptionsModel.MssqlParams == nil) {
 			OptionsModel.SetMssqlParams(MssqlParamsHelper)
 		} else {
 			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
@@ -6422,11 +7452,11 @@ func (r *UpdateProtectionGroupCommandRunner) Run(cmd *cobra.Command, args []stri
 		}
 	}
 	if !reflect.ValueOf(*KubernetesParamsHelper).IsZero() {
-		if OptionsModel.KubernetesParams == nil {
+		if (OptionsModel.KubernetesParams == nil) {
 			OptionsModel.SetKubernetesParams(KubernetesParamsHelper)
 		} else {
 			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
-				"FLAG_NAME": "kubernetes-params",
+				"FLAG_NAME": "KubernetesParams",
 			}))
 			r.utils.HandleError(flagErr, "")
 		}
@@ -6472,6 +7502,9 @@ func (r *UpdateProtectionGroupCommandRunner) MakeRequest(OptionsModel backupreco
 		"invalidEntities",
 		"numProtectedObjects",
 		"advancedConfigs",
+		"db2Params",
+		"oracleParams",
+		"sapHanaParams",
 		"physicalParams",
 		"mssqlParams",
 		"kubernetesParams",
@@ -7784,7 +8817,7 @@ func GetGetRecoveriesCommand(r *GetRecoveriesCommandRunner) *cobra.Command {
 	 --end-time-usecs 26 \
 	 --snapshot-target-type Local,Archival,RpaasArchival,StorageArraySnapshot,Remote \
 	 --archival-target-type Tape,Cloud,Nas \
-	 --snapshot-environments kPhysical,kSQL,kKubernetes \
+    --snapshot-environments kPhysical,kSQL,kKubernetes,kOracle,kSAPHANA,kDB2 \
 	 --status Accepted,Running,Canceled,Canceling,Failed,Missed,Succeeded,SucceededWithWarning,OnHold,Finalizing,Skipped,LegalHold \
 	 --recovery-actions RecoverVMs,RecoverFiles,InstantVolumeMount,RecoverVmDisks,RecoverVApps,RecoverVAppTemplates,UptierSnapshot,RecoverRDS,RecoverAurora,RecoverS3Buckets,RecoverRDSPostgres,RecoverAzureSQL,RecoverApps,CloneApps,RecoverNasVolume,RecoverPhysicalVolumes,RecoverSystem,RecoverExchangeDbs,CloneAppView,RecoverSanVolumes,RecoverSanGroup,RecoverMailbox,RecoverOneDrive,RecoverSharePoint,RecoverPublicFolders,RecoverMsGroup,RecoverMsTeam,ConvertToPst,DownloadChats,RecoverMailboxCSM,RecoverOneDriveCSM,RecoverSharePointCSM,RecoverNamespaces,RecoverObjects,RecoverSfdcObjects,RecoverSfdcOrg,RecoverSfdcRecords,DownloadFilesAndFolders,CloneVMs,CloneView,CloneRefreshApp,CloneVMsToView,ConvertAndDeployVMs,DeployVMs`,
 	}
@@ -7904,20 +8937,30 @@ func NewCreateRecoveryCommandRunner(utils Utilities, sender RequestSender) *Crea
 }
 
 type CreateRecoveryCommandRunner struct {
-	XIBMTenantID                                string
-	Name                                        string
-	SnapshotEnvironment                         string
-	PhysicalParams                              string
-	KubernetesParams                            string
-	MssqlParams                                 string
-	RequestInitiatorType                        string
-	PhysicalParamsObjects                       string
-	PhysicalParamsRecoveryAction                string
-	PhysicalParamsRecoverVolumeParams           string
-	PhysicalParamsMountVolumeParams             string
-	PhysicalParamsRecoverFileAndFolderParams    string
-	PhysicalParamsDownloadFileAndFolderParams   string
-	PhysicalParamsSystemRecoveryParams          string
+	XIBMTenantID string
+	Name string
+	SnapshotEnvironment string
+	Db2Params string
+	OracleParams string
+	SapHanaParams string
+	PhysicalParams string
+	KubernetesParams string
+	MssqlParams string
+	RequestInitiatorType string
+	Db2ParamsRecoverDB2Params string
+	Db2ParamsRecoveryAction string
+	OracleParamsObjects string
+	OracleParamsRecoverAppParams string
+	OracleParamsRecoveryAction string
+	SapHanaParamsRecoverSapHanaParams string
+	SapHanaParamsRecoveryAction string
+	PhysicalParamsObjects string
+	PhysicalParamsRecoveryAction string
+	PhysicalParamsRecoverVolumeParams string
+	PhysicalParamsMountVolumeParams string
+	PhysicalParamsRecoverFileAndFolderParams string
+	PhysicalParamsDownloadFileAndFolderParams string
+	PhysicalParamsSystemRecoveryParams string
 	KubernetesParamsDownloadFileAndFolderParams string
 	KubernetesParamsObjects                     string
 	KubernetesParamsRecoverFileAndFolderParams  string
@@ -7944,22 +8987,35 @@ func GetCreateRecoveryCommand(r *CreateRecoveryCommandRunner) *cobra.Command {
 			"x-cli-command":       "create",
 		},
 		Example: `  ibmcloud backup-recovery recovery create \
-	 --xibm-tenant-id tenantId \
-	 --name create-recovery \
-	 --snapshot-environment kPhysical \
-	 --physical-params '{"objects": [{"snapshotId": "snapshotID", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupID", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true}], "recoveryAction": "RecoverPhysicalVolumes", "recoverVolumeParams": {"targetEnvironment": "kPhysical", "physicalTargetParams": {"mountTarget": {"id": 26}, "volumeMapping": [{"sourceVolumeGuid": "sourceVolumeGuid", "destinationVolumeGuid": "destinationVolumeGuid"}], "forceUnmountVolume": true, "vlanConfig": {"id": 38, "disableVlan": true}}}, "mountVolumeParams": {"targetEnvironment": "kPhysical", "physicalTargetParams": {"mountToOriginalTarget": true, "originalTargetConfig": {"serverCredentials": {"username": "Username", "password": "Password"}}, "newTargetConfig": {"mountTarget": {"id": 26}, "serverCredentials": {"username": "Username", "password": "Password"}}, "readOnlyMount": true, "volumeNames": ["volume1"], "vlanConfig": {"id": 38, "disableVlan": true}}}, "recoverFileAndFolderParams": {"filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "targetEnvironment": "kPhysical", "physicalTargetParams": {"recoverTarget": {"id": 26}, "restoreToOriginalPaths": true, "overwriteExisting": true, "alternateRestoreDirectory": "~/dirAlt", "preserveAttributes": true, "preserveTimestamps": true, "preserveAcls": true, "continueOnError": true, "saveSuccessFiles": true, "vlanConfig": {"id": 38, "disableVlan": true}, "restoreEntityType": "kRegular"}}, "downloadFileAndFolderParams": {"expiryTimeUsecs": 26, "filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "downloadFilePath": "~/downloadFile"}, "systemRecoveryParams": {"fullNasPath": "~/nas"}}' \
-    --kubernetes-params '{"downloadFileAndFolderParams": {"expiryTimeUsecs": 26, "filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "downloadFilePath": "exampleString"}, "objects": [{"snapshotId": "snapshotID", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupID", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true}], "recoverFileAndFolderParams": {"filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "kubernetesTargetParams": {"continueOnError": true, "newTargetConfig": {"absolutePath": "exampleString", "targetNamespace": {"id": 26}, "targetPvc": {"id": 26}, "targetSource": {"id": 26}}, "originalTargetConfig": {"alternatePath": "exampleString", "recoverToOriginalPath": true}, "overwriteExisting": true, "preserveAttributes": true, "recoverToOriginalTarget": true, "vlanConfig": {"id": 38, "disableVlan": true}}, "targetEnvironment": "kKubernetes"}, "recoverNamespaceParams": {"kubernetesTargetParams": {"excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "excludedPvcs": [{"metadataOnly": true}], "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "objects": [{"snapshotId": "exampleString", "pointInTimeUsecs": 26, "protectionGroupId": "exampleString", "protectionGroupName": "exampleString", "recoverFromStandby": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "recoverPvcsOnly": true, "storageClass": {"storageClassMapping": [{}], "useStorageClassMapping": true}, "unbindPvcs": true, "useInstantRecovery": true}], "preserveMacAddress": true, "recoverClusterScopedResources": {"snapshotId": "exampleString"}, "recoverProtectionGroupRunsParams": [{"archivalTargetId": 26, "protectionGroupId": "exampleString", "protectionGroupInstanceId": 26, "protectionGroupRunId": "exampleString"}], "recoverPvcsOnly": true, "recoveryRegionMigrationParams": {"currentValue": "exampleString", "newValue": "exampleString"}, "recoveryTargetConfig": {"newSourceConfig": {"source": {"id": 26}}, "recoverToNewSource": true}, "recoveryZoneMigrationParams": [{"currentValue": "exampleString", "newValue": "exampleString"}], "renameRecoveredNamespacesParams": {"prefix": "exampleString", "suffix": "exampleString"}, "skipClusterCompatibilityCheck": true, "storageClass": {"storageClassMapping": [{}], "useStorageClassMapping": true}}, "targetEnvironment": "kKubernetes", "vlanConfig": {"id": 38, "disableVlan": true}}, "recoveryAction": "RecoverNamespaces"}' \
-	 --mssql-params '{"recoverAppParams": [{"snapshotId": "snapshotId", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupId", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true, "aagInfo": {"name": "aagInfoName", "objectId": 26}, "hostInfo": {"id": "hostInfoId", "name": "hostInfoName", "environment": "kPhysical"}, "isEncrypted": true, "sqlTargetParams": {"newSourceConfig": {"keepCdc": true, "multiStageRestoreOptions": {"enableAutoSync": true, "enableMultiStageRestore": true}, "nativeLogRecoveryWithClause": "LogRecoveryWithClause", "nativeRecoveryWithClause": "RecoveryWithClause", "overwritingPolicy": "FailIfExists", "replayEntireLastLog": true, "restoreTimeUsecs": 26, "secondaryDataFilesDirList": [{"directory": "~/dir1", "filenamePattern": ".sql"}], "withNoRecovery": true, "dataFileDirectoryLocation": "~/dir1", "databaseName": "recovery-database-sql", "host": {"id": 26}, "instanceName": "database-instance-1", "logFileDirectoryLocation": "~/dir2"}, "originalSourceConfig": {"keepCdc": true, "multiStageRestoreOptions": {"enableAutoSync": true, "enableMultiStageRestore": true}, "nativeLogRecoveryWithClause": "LogRecoveryWithClause", "nativeRecoveryWithClause": "RecoveryWithClause", "overwritingPolicy": "FailIfExists", "replayEntireLastLog": true, "restoreTimeUsecs": 26, "secondaryDataFilesDirList": [{"directory": "~/dir1", "filenamePattern": ".sql"}], "withNoRecovery": true, "captureTailLogs": true, "dataFileDirectoryLocation": "~/dir1", "logFileDirectoryLocation": "~/dir2", "newDatabaseName": "recovery-database-sql-new"}, "recoverToNewSource": true}, "targetEnvironment": "kSQL"}], "recoveryAction": "RecoverApps", "vlanConfig": {"id": 38, "disableVlan": true}}' \
-	 --request-initiator-type UIUser`,
+    --xibm-tenant-id tenantId \
+    --name create-recovery \
+    --snapshot-environment kPhysical \
+    --db2-params '{"recoverDB2Params": {"concurrency": 1, "mounts": 1, "recoverToNewSource": true, "recoveryJobArguments": [{"key": "exampleString", "value": "exampleString"}], "recoveryTargetConfig": {"source": {"id": 26}}, "rollforwardDatabase": true, "snapshots": [{"snapshotId": "exampleString", "pointInTimeUsecs": 26, "protectionGroupId": "exampleString", "protectionGroupName": "exampleString", "recoverFromStandby": true, "objects": [{"objectId": 26, "objectName": "exampleString", "overwrite": true, "renameTo": "exampleString"}]}]}, "recoveryAction": "RecoverObjects"}' \
+    --oracle-params '{"objects": [{"snapshotId": "exampleString", "pointInTimeUsecs": 26, "protectionGroupId": "exampleString", "protectionGroupName": "exampleString", "recoverFromStandby": true}], "recoverAppParams": {"oracleTargetParams": {"newSourceConfig": {"host": {"id": 26}, "recoverDatabaseParams": {"dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "exampleString", "password": "exampleString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "exampleString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "exampleString", "viewFsPath": "exampleString", "vipList": ["exampleString","anotherTestString"], "vlanInfoList": [{"gateway": "exampleString", "id": 38, "ipList": ["exampleString","anotherTestString"], "subnetIp": "exampleString"}]}}], "databaseUniqueName": "exampleString", "databaseUuid": "exampleString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}], "granularRestoreInfo": {"granularityType": "kPDB", "pdbRestoreParams": {"dropDuplicatePDB": true, "includeInRestore": true, "pdbObjects": [{"dbId": "exampleString", "dbName": "exampleString"}], "renamePdbMap": [{"key": "exampleString", "value": "exampleString"}], "restoreToExistingCdb": true, "sourceCdbKeystorePassword": "exampleString", "targetCdbKeystorePassword": "exampleString"}}, "nfsProtocol": "kNoProtocol", "oracleArchiveLogInfo": {"archiveLogRestoreDest": "exampleString", "rangeInfoVec": [{"endOfRange": 26, "incarnationId": 26, "protectionGroupId": "exampleString", "resetLogId": 26, "startOfRange": 26, "threadId": 26}], "rangeType": "Time"}, "oracleRecoveryValidationInfo": {"createDummyInstance": true}, "recoveryMode": true, "restoreSpfileOrPfileInfo": {"fileLocation": "exampleString", "shouldRestoreSpfileOrPfile": true}, "restoreTimeUsecs": 26, "shellEvironmentVars": [{"key": "exampleString", "value": "exampleString"}], "useScnForRestore": true}, "recoverViewParams": {"dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "exampleString", "password": "exampleString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "exampleString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "exampleString", "viewFsPath": "exampleString", "vipList": ["exampleString","anotherTestString"], "vlanInfoList": [{"gateway": "exampleString", "id": 38, "ipList": ["exampleString","anotherTestString"], "subnetIp": "exampleString"}]}}], "databaseUniqueName": "exampleString", "databaseUuid": "exampleString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}], "granularRestoreInfo": {"granularityType": "kPDB", "pdbRestoreParams": {"dropDuplicatePDB": true, "includeInRestore": true, "pdbObjects": [{"dbId": "exampleString", "dbName": "exampleString"}], "renamePdbMap": [{"key": "exampleString", "value": "exampleString"}], "restoreToExistingCdb": true, "sourceCdbKeystorePassword": "exampleString", "targetCdbKeystorePassword": "exampleString"}}, "nfsProtocol": "kNoProtocol", "oracleArchiveLogInfo": {"archiveLogRestoreDest": "exampleString", "rangeInfoVec": [{"endOfRange": 26, "incarnationId": 26, "protectionGroupId": "exampleString", "resetLogId": 26, "startOfRange": 26, "threadId": 26}], "rangeType": "Time"}, "oracleRecoveryValidationInfo": {"createDummyInstance": true}, "recoveryMode": true, "restoreSpfileOrPfileInfo": {"fileLocation": "exampleString", "shouldRestoreSpfileOrPfile": true}, "restoreTimeUsecs": 26, "shellEvironmentVars": [{"key": "exampleString", "value": "exampleString"}], "useScnForRestore": true}, "recoveryTarget": "RecoverDatabase"}, "originalSourceConfig": {"dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "exampleString", "password": "exampleString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "exampleString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "exampleString", "viewFsPath": "exampleString", "vipList": ["exampleString","anotherTestString"], "vlanInfoList": [{"gateway": "exampleString", "id": 38, "ipList": ["exampleString","anotherTestString"], "subnetIp": "exampleString"}]}}], "databaseUniqueName": "exampleString", "databaseUuid": "exampleString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}], "granularRestoreInfo": {"granularityType": "kPDB", "pdbRestoreParams": {"dropDuplicatePDB": true, "includeInRestore": true, "pdbObjects": [{"dbId": "exampleString", "dbName": "exampleString"}], "renamePdbMap": [{"key": "exampleString", "value": "exampleString"}], "restoreToExistingCdb": true, "sourceCdbKeystorePassword": "exampleString", "targetCdbKeystorePassword": "exampleString"}}, "nfsProtocol": "kNoProtocol", "oracleArchiveLogInfo": {"archiveLogRestoreDest": "exampleString", "rangeInfoVec": [{"endOfRange": 26, "incarnationId": 26, "protectionGroupId": "exampleString", "resetLogId": 26, "startOfRange": 26, "threadId": 26}], "rangeType": "Time"}, "oracleRecoveryValidationInfo": {"createDummyInstance": true}, "recoveryMode": true, "restoreSpfileOrPfileInfo": {"fileLocation": "exampleString", "shouldRestoreSpfileOrPfile": true}, "restoreTimeUsecs": 26, "shellEvironmentVars": [{"key": "exampleString", "value": "exampleString"}], "useScnForRestore": true}, "recoverToNewSource": true}, "targetEnvironment": "kOracle", "vlanConfig": {"id": 38, "disableVlan": true}}, "recoveryAction": "RecoverApps"}' \
+    --sap-hana-params '{"recoverSapHanaParams": {"concurrency": 1, "recoverTo": 26, "snapshots": [{"snapshotId": "exampleString", "pointInTimeUsecs": 26, "protectionGroupId": "exampleString", "protectionGroupName": "exampleString", "recoverFromStandby": true, "objects": [{"objectId": 26, "objectName": "exampleString", "overwrite": true, "renameTo": "exampleString"}]}], "startDatabase": true}, "recoveryAction": "RecoverObjects"}' \
+    --physical-params '{"objects": [{"snapshotId": "snapshotID", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupID", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true}], "recoveryAction": "RecoverPhysicalVolumes", "recoverVolumeParams": {"targetEnvironment": "kPhysical", "physicalTargetParams": {"mountTarget": {"id": 26}, "volumeMapping": [{"sourceVolumeGuid": "sourceVolumeGuid", "destinationVolumeGuid": "destinationVolumeGuid"}], "forceUnmountVolume": true, "vlanConfig": {"id": 38, "disableVlan": true}}}, "mountVolumeParams": {"targetEnvironment": "kPhysical", "physicalTargetParams": {"mountToOriginalTarget": true, "originalTargetConfig": {"serverCredentials": {"username": "Username", "password": "Password"}}, "newTargetConfig": {"mountTarget": {"id": 26}, "serverCredentials": {"username": "Username", "password": "Password"}}, "readOnlyMount": true, "volumeNames": ["volume1"], "vlanConfig": {"id": 38, "disableVlan": true}}}, "recoverFileAndFolderParams": {"filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "targetEnvironment": "kPhysical", "physicalTargetParams": {"recoverTarget": {"id": 26}, "restoreToOriginalPaths": true, "overwriteExisting": true, "alternateRestoreDirectory": "~/dirAlt", "preserveAttributes": true, "preserveTimestamps": true, "preserveAcls": true, "continueOnError": true, "saveSuccessFiles": true, "vlanConfig": {"id": 38, "disableVlan": true}, "restoreEntityType": "kRegular"}}, "downloadFileAndFolderParams": {"expiryTimeUsecs": 26, "filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "downloadFilePath": "~/downloadFile"}, "systemRecoveryParams": {"fullNasPath": "~/nas"}}' \
+    --kubernetes-params '{"downloadFileAndFolderParams": {"expiryTimeUsecs": 26, "filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "downloadFilePath": "exampleString"}, "objects": [{"snapshotId": "snapshotID", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupID", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true}], "recoverFileAndFolderParams": {"filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "kubernetesTargetParams": {"continueOnError": true, "newTargetConfig": {"absolutePath": "exampleString", "targetNamespace": {"id": 26}, "targetPvc": {"id": 26}, "targetSource": {"id": 26}}, "originalTargetConfig": {"alternatePath": "exampleString", "recoverToOriginalPath": true}, "overwriteExisting": true, "preserveAttributes": true, "recoverToOriginalTarget": true, "vlanConfig": {"id": 38, "disableVlan": true}}, "targetEnvironment": "kKubernetes"}, "recoverNamespaceParams": {"kubernetesTargetParams": {"excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "excludedPvcs": [{}], "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "objects": [{"snapshotId": "exampleString", "pointInTimeUsecs": 26, "protectionGroupId": "exampleString", "protectionGroupName": "exampleString", "recoverFromStandby": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "recoverPvcsOnly": true, "restoreHooks": [{"labelSelector": [{}], "name": "exampleString", "postHookErrorPolicy": "kFail", "postRecoveryHooks": [{"command": "exampleString", "commandTimeoutSecs": 38, "containerName": "exampleString", "waitForReady": true, "waitTimeoutSecs": 38}], "preRecoveryHookTimeoutSecs": 38, "preRecoveryHooks": [{"command": "exampleString", "containerImage": "exampleString", "containerName": "exampleString", "volumeMounts": [{"mountPath": "exampleString", "name": "exampleString"}]}]}], "storageClass": {"storageClassMapping": [{}], "useStorageClassMapping": true}, "unbindPvcs": true}], "recoverClusterScopedResources": {"excludedClusterScopedResources": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "includedClusterScopedResources": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "exampleString", "isClusterScoped": true, "kind": "exampleString", "name": "exampleString", "resourceList": [{"entityId": 26, "name": "exampleString"}], "version": "exampleString"}]}, "snapshotId": "exampleString"}, "recoverProtectionGroupRunsParams": [{"archivalTargetId": 26, "protectionGroupId": "exampleString", "protectionGroupInstanceId": 26, "protectionGroupRunId": "exampleString"}], "recoverPvcsOnly": true, "recoveryRegionMigrationParams": {"currentValue": "exampleString", "newValue": "exampleString"}, "recoveryTargetConfig": {"newSourceConfig": {"source": {"id": 26}}, "recoverToNewSource": true}, "recoveryZoneMigrationParams": [{"currentValue": "exampleString", "newValue": "exampleString"}], "renameRecoveredNamespacesParams": {"prefix": "exampleString", "suffix": "exampleString"}, "skipClusterCompatibilityCheck": true, "storageClass": {"storageClassMapping": [{}], "useStorageClassMapping": true}}, "targetEnvironment": "kKubernetes", "vlanConfig": {"id": 38, "disableVlan": true}}, "recoveryAction": "RecoverNamespaces"}' \
+    --mssql-params '{"recoverAppParams": [{"snapshotId": "snapshotId", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupId", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true, "aagInfo": {"name": "aagInfoName", "objectId": 26}, "hostInfo": {"id": "hostInfoId", "name": "hostInfoName", "environment": "kPhysical"}, "isEncrypted": true, "sqlTargetParams": {"newSourceConfig": {"keepCdc": true, "multiStageRestoreOptions": {"enableAutoSync": true, "enableMultiStageRestore": true}, "nativeLogRecoveryWithClause": "LogRecoveryWithClause", "nativeRecoveryWithClause": "RecoveryWithClause", "overwritingPolicy": "FailIfExists", "replayEntireLastLog": true, "restoreTimeUsecs": 26, "secondaryDataFilesDirList": [{"directory": "~/dir1", "filenamePattern": ".sql"}], "withNoRecovery": true, "dataFileDirectoryLocation": "~/dir1", "databaseName": "recovery-database-sql", "host": {"id": 26}, "instanceName": "database-instance-1", "logFileDirectoryLocation": "~/dir2"}, "originalSourceConfig": {"keepCdc": true, "multiStageRestoreOptions": {"enableAutoSync": true, "enableMultiStageRestore": true}, "nativeLogRecoveryWithClause": "LogRecoveryWithClause", "nativeRecoveryWithClause": "RecoveryWithClause", "overwritingPolicy": "FailIfExists", "replayEntireLastLog": true, "restoreTimeUsecs": 26, "secondaryDataFilesDirList": [{"directory": "~/dir1", "filenamePattern": ".sql"}], "withNoRecovery": true, "captureTailLogs": true, "dataFileDirectoryLocation": "~/dir1", "logFileDirectoryLocation": "~/dir2", "newDatabaseName": "recovery-database-sql-new"}, "recoverToNewSource": true}, "targetEnvironment": "kSQL"}], "recoveryAction": "RecoverApps", "vlanConfig": {"id": 38, "disableVlan": true}}' \
+    --request-initiator-type UIUser`,
 	}
 
 	cmd.Flags().StringVarP(&r.XIBMTenantID, "xibm-tenant-id", "", "", translation.T("backup-recovery-recovery-create-xibm-tenant-id-flag-description"))
 	cmd.Flags().StringVarP(&r.Name, "name", "", "", translation.T("backup-recovery-recovery-create-name-flag-description"))
 	cmd.Flags().StringVarP(&r.SnapshotEnvironment, "snapshot-environment", "", "", translation.T("backup-recovery-recovery-create-snapshot-environment-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2Params, "db2-params", "", "", translation.T("backup-recovery-recovery-create-db2-params-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParams, "oracle-params", "", "", translation.T("backup-recovery-recovery-create-oracle-params-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParams, "sap-hana-params", "", "", translation.T("backup-recovery-recovery-create-sap-hana-params-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParams, "physical-params", "", "", translation.T("backup-recovery-recovery-create-physical-params-flag-description"))
 	cmd.Flags().StringVarP(&r.KubernetesParams, "kubernetes-params", "", "", translation.T("backup-recovery-recovery-create-kubernetes-params-flag-description"))
 	cmd.Flags().StringVarP(&r.MssqlParams, "mssql-params", "", "", translation.T("backup-recovery-recovery-create-mssql-params-flag-description"))
 	cmd.Flags().StringVarP(&r.RequestInitiatorType, "request-initiator-type", "", "", translation.T("backup-recovery-recovery-create-request-initiator-type-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2ParamsRecoverDB2Params, "db2-params-recover-d-b2-params", "", "", translation.T("backup-recovery-recovery-create-db2-params-recover-d-b2-params-flag-description"))
+	cmd.Flags().StringVarP(&r.Db2ParamsRecoveryAction, "db2-params-recovery-action", "", "", translation.T("backup-recovery-recovery-create-db2-params-recovery-action-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsObjects, "oracle-params-objects", "", "", translation.T("backup-recovery-recovery-create-oracle-params-objects-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsRecoverAppParams, "oracle-params-recover-app-params", "", "", translation.T("backup-recovery-recovery-create-oracle-params-recover-app-params-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsRecoveryAction, "oracle-params-recovery-action", "", "", translation.T("backup-recovery-recovery-create-oracle-params-recovery-action-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsRecoverSapHanaParams, "sap-hana-params-recover-sap-hana-params", "", "", translation.T("backup-recovery-recovery-create-sap-hana-params-recover-sap-hana-params-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsRecoveryAction, "sap-hana-params-recovery-action", "", "", translation.T("backup-recovery-recovery-create-sap-hana-params-recovery-action-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsObjects, "physical-params-objects", "", "", translation.T("backup-recovery-recovery-create-physical-params-objects-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsRecoveryAction, "physical-params-recovery-action", "", "", translation.T("backup-recovery-recovery-create-physical-params-recovery-action-flag-description"))
 	cmd.Flags().StringVarP(&r.PhysicalParamsRecoverVolumeParams, "physical-params-recover-volume-params", "", "", translation.T("backup-recovery-recovery-create-physical-params-recover-volume-params-flag-description"))
@@ -7994,6 +9050,9 @@ func (r *CreateRecoveryCommandRunner) Run(cmd *cobra.Command, args []string) {
 
 	r.utils.ConfirmRunningCommand()
 	OptionsModel := backuprecoveryv1.CreateRecoveryOptions{}
+	Db2ParamsHelper := &backuprecoveryv1.DB2Params{}
+	OracleParamsHelper := &backuprecoveryv1.RecoverOracleParams{}
+	SapHanaParamsHelper := &backuprecoveryv1.SapHanaParams{}
 	PhysicalParamsHelper := &backuprecoveryv1.RecoverPhysicalParams{}
 	KubernetesParamsHelper := &backuprecoveryv1.RecoveryRequestParamsKubernetesParams{}
 	MssqlParamsHelper := &backuprecoveryv1.RecoverSqlParams{}
@@ -8010,6 +9069,90 @@ func (r *CreateRecoveryCommandRunner) Run(cmd *cobra.Command, args []string) {
 		}
 		if flag.Name == "snapshot-environment" {
 			OptionsModel.SetSnapshotEnvironment(r.SnapshotEnvironment)
+		}
+		if flag.Name == "db2-params" {
+			var Db2Params *backuprecoveryv1.DB2Params
+			err, msg := deserialize.Model(
+				r.Db2Params,
+				"db2-params",
+				"DB2Params",
+				backuprecoveryv1.UnmarshalDB2Params,
+				&Db2Params,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetDb2Params(Db2Params)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.Db2Params, `{"schemas":{"RecoverUdaSnapshotParams":["snapshotId","pointInTimeUsecs","protectionGroupId","protectionGroupName","recoverFromStandby","objects#RecoverUdaObjectParams"],"KeyValuePair":["key","value"],"RecoverDB2TargetConfig":["source#RecoveryObjectIdentifier"],"RecoverDB2Params":["concurrency","mounts","recoverToNewSource","recoveryJobArguments#KeyValuePair","recoveryTargetConfig#RecoverDB2TargetConfig","rollforwardDatabase","snapshots#RecoverUdaSnapshotParams"],"RecoveryObjectIdentifier":["id"],"RecoverUdaObjectParams":["objectId","objectName","overwrite","renameTo"]},"fields":["recoveryAction","recoverDB2Params#RecoverDB2Params"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "db2-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "db2-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "db2-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "oracle-params" {
+			var OracleParams *backuprecoveryv1.RecoverOracleParams
+			err, msg := deserialize.Model(
+				r.OracleParams,
+				"oracle-params",
+				"RecoverOracleParams",
+				backuprecoveryv1.UnmarshalRecoverOracleParams,
+				&OracleParams,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetOracleParams(OracleParams)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParams, `{"schemas":{"RecoverOracleGranularRestoreInfo":["granularityType","pdbRestoreParams#RecoverOracleGranularRestoreInfoPdbRestoreParams"],"RecoveryVlanConfig":["id","disableVlan"],"KeyValuePair":["key","value"],"OracleRangeMetaInfo":["endOfRange","incarnationId","protectionGroupId","resetLogId","startOfRange","threadId"],"CommonRecoverOracleAppTargetParams":["newSourceConfig#RecoverOracleAppNewSourceConfig","originalSourceConfig#CommonOracleAppSourceConfig","recoverToNewSource"],"OracleSbtHostParams":["sbtLibraryPath","viewFsPath","vipList","vlanInfoList#OracleVlanInfo"],"RecoverOracleDbSnapshotParams":["snapshotId","pointInTimeUsecs","protectionGroupId","protectionGroupName","recoverFromStandby"],"RecoverOracleGranularRestoreInfoPdbRestoreParams":["dropDuplicatePDB","includeInRestore","pdbObjects#OraclePdbObjectInfo","renamePdbMap#KeyValuePair","restoreToExistingCdb","sourceCdbKeystorePassword","targetCdbKeystorePassword"],"OracleVlanInfo":["gateway","id","ipList","subnetIp"],"OracleDbChannel":["archiveLogRetentionDays","archiveLogRetentionHours","credentials#Credentials","databaseNodeList#OracleDatabaseHost","databaseUniqueName","databaseUuid","defaultChannelCount","dgRoleBasedBackup#DgRoleBasedBackup","enableDgPrimaryBackup","maxHostCount","rmanBackupType"],"DgRoleBasedBackup":["allowBackupArchivelogOnAnyRole","backupOnDgRole"],"RestoreSpfileOrPfileInfo":["fileLocation","shouldRestoreSpfileOrPfile"],"CommonOracleAppSourceConfig":["dbChannels#OracleDbChannel","granularRestoreInfo#RecoverOracleGranularRestoreInfo","nfsProtocol","oracleArchiveLogInfo#OracleArchiveLogInfo","oracleRecoveryValidationInfo#OracleRecoveryValidationInfo","recoveryMode","restoreSpfileOrPfileInfo#RestoreSpfileOrPfileInfo","restoreTimeUsecs","shellEvironmentVars#ShellKeyValuePair","useScnForRestore"],"OracleArchiveLogInfo":["archiveLogRestoreDest","rangeInfoVec#OracleRangeMetaInfo","rangeType"],"RecoverOracleAppParams":["oracleTargetParams#CommonRecoverOracleAppTargetParams","targetEnvironment","vlanConfig#RecoveryVlanConfig"],"OraclePdbObjectInfo":["dbId","dbName"],"OracleDatabaseHost":["channelCount","hostId","port","sbtHostParams#OracleSbtHostParams"],"OracleRecoveryValidationInfo":["createDummyInstance"],"RecoveryObjectIdentifier":["id"],"ShellKeyValuePair":["key","value"],"RecoverOracleAppNewSourceConfig":["host#RecoveryObjectIdentifier","recoverDatabaseParams#CommonOracleAppSourceConfig","recoverViewParams#CommonOracleAppSourceConfig","recoveryTarget"],"Credentials":["username","password"]},"fields":["objects#RecoverOracleDbSnapshotParams","recoverAppParams#RecoverOracleAppParams","recoveryAction"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "sap-hana-params" {
+			var SapHanaParams *backuprecoveryv1.SapHanaParams
+			err, msg := deserialize.Model(
+				r.SapHanaParams,
+				"sap-hana-params",
+				"SapHanaParams",
+				backuprecoveryv1.UnmarshalSapHanaParams,
+				&SapHanaParams,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetSapHanaParams(SapHanaParams)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.SapHanaParams, `{"schemas":{"RecoverUdaSnapshotParams":["snapshotId","pointInTimeUsecs","protectionGroupId","protectionGroupName","recoverFromStandby","objects#RecoverUdaObjectParams"],"RecoverUdaObjectParams":["objectId","objectName","overwrite","renameTo"],"RecoverSapHanaParams":["concurrency","recoverTo","snapshots#RecoverUdaSnapshotParams","startDatabase"]},"fields":["recoveryAction","recoverSapHanaParams#RecoverSapHanaParams"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "sap-hana-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
 		}
 		if flag.Name == "physical-params" {
 			var PhysicalParams *backuprecoveryv1.RecoverPhysicalParams
@@ -8050,7 +9193,7 @@ func (r *CreateRecoveryCommandRunner) Run(cmd *cobra.Command, args []string) {
 			)
 			r.utils.HandleError(err, msg)
 			OptionsModel.SetKubernetesParams(KubernetesParams)
-			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParams, `{"schemas":{"KubernetesTargetParamsForRecoverFileAndFolderVlanConfig":["id","disableVlan"],"KubernetesRecoverFilesNewTargetConfigTargetPvc":["id"],"KubernetesPvcInfo":["metadataOnly"],"CommonRecoverFileAndFolderInfo":["absolutePath","isDirectory","isViewFileRecovery"],"KubernetesStorageClassParams":["storageClassMapping#KubernetesLabel","useStorageClassMapping"],"KubernetesTargetParamsForRecoverFileAndFolderOriginalTargetConfig":["alternatePath","recoverToOriginalPath"],"RecoverKubernetesFileAndFolderParamsKubernetesTargetParams":["continueOnError","newTargetConfig#KubernetesTargetParamsForRecoverFileAndFolderNewTargetConfig","originalTargetConfig#KubernetesTargetParamsForRecoverFileAndFolderOriginalTargetConfig","overwriteExisting","preserveAttributes","recoverToOriginalTarget","vlanConfig#KubernetesTargetParamsForRecoverFileAndFolderVlanConfig"],"RecoverKubernetesParamsRecoverNamespaceParams":["kubernetesTargetParams#RecoverKubernetesNamespaceParamsKubernetesTargetParams","targetEnvironment","vlanConfig#RecoverKubernetesNamespaceParamsVlanConfig"],"RecoverKubernetesParamsDownloadFileAndFolderParams":["expiryTimeUsecs","filesAndFolders#CommonRecoverFileAndFolderInfo","downloadFilePath"],"RecoverProtectionGroupRunParams":["archivalTargetId","protectionGroupId","protectionGroupInstanceId","protectionGroupRunId"],"CommonRecoverObjectSnapshotParams":["snapshotId","pointInTimeUsecs","protectionGroupId","protectionGroupName","recoverFromStandby"],"RecoverKubernetesNamespaceParamsVlanConfig":["id","disableVlan"],"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"KubernetesRecoverFilesNewTargetConfigTargetSource":["id"],"KubernetesNamespaceRecoveryTargetConfigNewSourceConfig":["source#KubernetesNamespaceRecoveryNewSourceConfigSource"],"RecoverKubernetesNamespaceParamsKubernetesTargetParams":["excludeParams#KubernetesFilterParams","excludedPvcs#KubernetesPvcInfo","includeParams#KubernetesFilterParams","objects#KubernetesRecoveryObjectParams","preserveMacAddress","recoverClusterScopedResources#RecoverClusterScopedResourcesParams","recoverProtectionGroupRunsParams#RecoverProtectionGroupRunParams","recoverPvcsOnly","recoveryRegionMigrationParams#KubernetesRecoveryMigrationParams","recoveryTargetConfig#KubernetesTargetParamsForRecoverKubernetesNamespaceRecoveryTargetConfig","recoveryZoneMigrationParams#KubernetesRecoveryMigrationParams","renameRecoveredNamespacesParams#KubernetesTargetParamsForRecoverKubernetesNamespaceRenameRecoveredNamespacesParams","skipClusterCompatibilityCheck","storageClass#KubernetesStorageClassParams"],"RecoverKubernetesParamsRecoverFileAndFolderParams":["filesAndFolders#CommonRecoverFileAndFolderInfo","kubernetesTargetParams#RecoverKubernetesFileAndFolderParamsKubernetesTargetParams","targetEnvironment"],"KubernetesTargetParamsForRecoverKubernetesNamespaceRecoveryTargetConfig":["newSourceConfig#KubernetesNamespaceRecoveryTargetConfigNewSourceConfig","recoverToNewSource"],"KubernetesLabel":[],"KubernetesRecoveryObjectParams":["snapshotId","pointInTimeUsecs","protectionGroupId","protectionGroupName","recoverFromStandby","excludeParams#KubernetesFilterParams","includeParams#KubernetesFilterParams","recoverPvcsOnly","storageClass#KubernetesStorageClassParams","unbindPvcs","useInstantRecovery"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"KubernetesRecoveryMigrationParams":["currentValue","newValue"],"KubernetesRecoverFilesNewTargetConfigTargetNamespace":["id"],"KubernetesNamespaceRecoveryNewSourceConfigSource":["id"],"ResourceInstance":["entityId","name"],"RecoverClusterScopedResourcesParams":["snapshotId"],"KubernetesTargetParamsForRecoverKubernetesNamespaceRenameRecoveredNamespacesParams":["prefix","suffix"],"KubernetesTargetParamsForRecoverFileAndFolderNewTargetConfig":["absolutePath","targetNamespace#KubernetesRecoverFilesNewTargetConfigTargetNamespace","targetPvc#KubernetesRecoverFilesNewTargetConfigTargetPvc","targetSource#KubernetesRecoverFilesNewTargetConfigTargetSource"]},"fields":["downloadFileAndFolderParams#RecoverKubernetesParamsDownloadFileAndFolderParams","recoverFileAndFolderParams#RecoverKubernetesParamsRecoverFileAndFolderParams","recoverNamespaceParams#RecoverKubernetesParamsRecoverNamespaceParams","recoveryAction","objects#CommonRecoverObjectSnapshotParams"]}`)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParams, `{"schemas":{"KubernetesTargetParamsForRecoverFileAndFolderVlanConfig":["id","disableVlan"],"KubernetesRecoverFilesNewTargetConfigTargetPvc":["id"],"KubernetesPvcInfo":[],"CommonRecoverFileAndFolderInfo":["absolutePath","isDirectory","isViewFileRecovery"],"KubernetesStorageClassParams":["storageClassMapping#KubernetesLabel","useStorageClassMapping"],"KubernetesTargetParamsForRecoverFileAndFolderOriginalTargetConfig":["alternatePath","recoverToOriginalPath"],"RecoverKubernetesFileAndFolderParamsKubernetesTargetParams":["continueOnError","newTargetConfig#KubernetesTargetParamsForRecoverFileAndFolderNewTargetConfig","originalTargetConfig#KubernetesTargetParamsForRecoverFileAndFolderOriginalTargetConfig","overwriteExisting","preserveAttributes","recoverToOriginalTarget","vlanConfig#KubernetesTargetParamsForRecoverFileAndFolderVlanConfig"],"RecoverKubernetesParamsRecoverNamespaceParams":["kubernetesTargetParams#RecoverKubernetesNamespaceParamsKubernetesTargetParams","targetEnvironment","vlanConfig#RecoverKubernetesNamespaceParamsVlanConfig"],"RecoverKubernetesParamsDownloadFileAndFolderParams":["expiryTimeUsecs","filesAndFolders#CommonRecoverFileAndFolderInfo","downloadFilePath"],"RecoverProtectionGroupRunParams":["archivalTargetId","protectionGroupId","protectionGroupInstanceId","protectionGroupRunId"],"CommonRecoverObjectSnapshotParams":["snapshotId","pointInTimeUsecs","protectionGroupId","protectionGroupName","recoverFromStandby"],"RecoverKubernetesNamespaceParamsVlanConfig":["id","disableVlan"],"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"KubernetesRecoverFilesNewTargetConfigTargetSource":["id"],"PreRecoveryHookParams":["command","containerImage","containerName","volumeMounts#RestoreHookVolumeMountParams"],"KubernetesNamespaceRecoveryTargetConfigNewSourceConfig":["source#KubernetesNamespaceRecoveryNewSourceConfigSource"],"RecoverKubernetesNamespaceParamsKubernetesTargetParams":["excludeParams#KubernetesFilterParams","excludedPvcs#KubernetesPvcInfo","includeParams#KubernetesFilterParams","objects#KubernetesRecoveryObjectParams","recoverClusterScopedResources#RecoverClusterScopedResourcesParams","recoverProtectionGroupRunsParams#RecoverProtectionGroupRunParams","recoverPvcsOnly","recoveryRegionMigrationParams#KubernetesRecoveryMigrationParams","recoveryTargetConfig#KubernetesTargetParamsForRecoverKubernetesNamespaceRecoveryTargetConfig","recoveryZoneMigrationParams#KubernetesRecoveryMigrationParams","renameRecoveredNamespacesParams#KubernetesTargetParamsForRecoverKubernetesNamespaceRenameRecoveredNamespacesParams","skipClusterCompatibilityCheck","storageClass#KubernetesStorageClassParams"],"RecoverKubernetesParamsRecoverFileAndFolderParams":["filesAndFolders#CommonRecoverFileAndFolderInfo","kubernetesTargetParams#RecoverKubernetesFileAndFolderParamsKubernetesTargetParams","targetEnvironment"],"KubernetesTargetParamsForRecoverKubernetesNamespaceRecoveryTargetConfig":["newSourceConfig#KubernetesNamespaceRecoveryTargetConfigNewSourceConfig","recoverToNewSource"],"PostRecoveryHookParams":["command","commandTimeoutSecs","containerName","waitForReady","waitTimeoutSecs"],"KubernetesLabel":[],"KubernetesRecoveryObjectParams":["snapshotId","pointInTimeUsecs","protectionGroupId","protectionGroupName","recoverFromStandby","excludeParams#KubernetesFilterParams","includeParams#KubernetesFilterParams","recoverPvcsOnly","restoreHooks#RestoreHookParams","storageClass#KubernetesStorageClassParams","unbindPvcs"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"KubernetesRecoveryMigrationParams":["currentValue","newValue"],"KubernetesRecoverFilesNewTargetConfigTargetNamespace":["id"],"KubernetesNamespaceRecoveryNewSourceConfigSource":["id"],"ResourceInstance":["entityId","name"],"RestoreHookVolumeMountParams":["mountPath","name"],"RecoverClusterScopedResourcesParams":["excludedClusterScopedResources#KubernetesFilterParams","includedClusterScopedResources#KubernetesFilterParams","snapshotId"],"RestoreHookParams":["labelSelector#KubernetesLabel","name","postHookErrorPolicy","postRecoveryHooks#PostRecoveryHookParams","preRecoveryHookTimeoutSecs","preRecoveryHooks#PreRecoveryHookParams"],"KubernetesTargetParamsForRecoverKubernetesNamespaceRenameRecoveredNamespacesParams":["prefix","suffix"],"KubernetesTargetParamsForRecoverFileAndFolderNewTargetConfig":["absolutePath","targetNamespace#KubernetesRecoverFilesNewTargetConfigTargetNamespace","targetPvc#KubernetesRecoverFilesNewTargetConfigTargetPvc","targetSource#KubernetesRecoverFilesNewTargetConfigTargetSource"]},"fields":["downloadFileAndFolderParams#RecoverKubernetesParamsDownloadFileAndFolderParams","recoverFileAndFolderParams#RecoverKubernetesParamsRecoverFileAndFolderParams","recoverNamespaceParams#RecoverKubernetesParamsRecoverNamespaceParams","recoveryAction","objects#CommonRecoverObjectSnapshotParams"]}`)
 			if err != nil {
 				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
 					"FLAG_NAME": "kubernetes-params",
@@ -8097,6 +9240,127 @@ func (r *CreateRecoveryCommandRunner) Run(cmd *cobra.Command, args []string) {
 		}
 		if flag.Name == "request-initiator-type" {
 			OptionsModel.SetRequestInitiatorType(r.RequestInitiatorType)
+		}
+		if flag.Name == "db2-params-recover-d-b2-params" {
+			var Db2ParamsRecoverDB2Params *backuprecoveryv1.RecoverDB2Params
+			err, msg := deserialize.Model(
+				r.Db2ParamsRecoverDB2Params,
+				"db2-params-recover-d-b2-params",
+				"RecoverDB2Params",
+				backuprecoveryv1.UnmarshalRecoverDB2Params,
+				&Db2ParamsRecoverDB2Params,
+			)
+			r.utils.HandleError(err, msg)
+			Db2ParamsHelper.RecoverDB2Params = Db2ParamsRecoverDB2Params
+			extraFieldPaths, err := r.utils.ValidateJSON(r.Db2ParamsRecoverDB2Params, `{"schemas":{"RecoverUdaSnapshotParams":["snapshotId","pointInTimeUsecs","protectionGroupId","protectionGroupName","recoverFromStandby","objects#RecoverUdaObjectParams"],"KeyValuePair":["key","value"],"RecoverDB2TargetConfig":["source#RecoveryObjectIdentifier"],"RecoveryObjectIdentifier":["id"],"RecoverUdaObjectParams":["objectId","objectName","overwrite","renameTo"]},"fields":["recoverToNewSource","rollforwardDatabase","mounts","recoveryJobArguments#KeyValuePair","snapshots#RecoverUdaSnapshotParams","recoveryTargetConfig#RecoverDB2TargetConfig","concurrency"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "db2-params-recover-d-b2-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "db2-params-recover-d-b2-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "db2-params-recover-d-b2-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "db2-params-recovery-action" {
+			Db2ParamsHelper.RecoveryAction = core.StringPtr(r.Db2ParamsRecoveryAction)
+		}
+		if flag.Name == "oracle-params-objects" {
+			var OracleParamsObjects []backuprecoveryv1.RecoverOracleDbSnapshotParams
+			err, msg := deserialize.ModelSlice(
+				r.OracleParamsObjects,
+				"oracle-params-objects",
+				"RecoverOracleDbSnapshotParams",
+				backuprecoveryv1.UnmarshalRecoverOracleDbSnapshotParams,
+				&OracleParamsObjects,
+			)
+			r.utils.HandleError(err, msg)
+			OracleParamsHelper.Objects = OracleParamsObjects
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParamsObjects, `{"fields":["protectionGroupId","snapshotId","pointInTimeUsecs","protectionGroupName","recoverFromStandby"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params-objects",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-objects",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-objects",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "oracle-params-recover-app-params" {
+			var OracleParamsRecoverAppParams *backuprecoveryv1.RecoverOracleAppParams
+			err, msg := deserialize.Model(
+				r.OracleParamsRecoverAppParams,
+				"oracle-params-recover-app-params",
+				"RecoverOracleAppParams",
+				backuprecoveryv1.UnmarshalRecoverOracleAppParams,
+				&OracleParamsRecoverAppParams,
+			)
+			r.utils.HandleError(err, msg)
+			OracleParamsHelper.RecoverAppParams = OracleParamsRecoverAppParams
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParamsRecoverAppParams, `{"schemas":{"RecoverOracleGranularRestoreInfo":["granularityType","pdbRestoreParams#RecoverOracleGranularRestoreInfoPdbRestoreParams"],"RecoveryVlanConfig":["id","disableVlan"],"KeyValuePair":["key","value"],"OracleRangeMetaInfo":["endOfRange","incarnationId","protectionGroupId","resetLogId","startOfRange","threadId"],"CommonRecoverOracleAppTargetParams":["newSourceConfig#RecoverOracleAppNewSourceConfig","originalSourceConfig#CommonOracleAppSourceConfig","recoverToNewSource"],"OracleSbtHostParams":["sbtLibraryPath","viewFsPath","vipList","vlanInfoList#OracleVlanInfo"],"RecoverOracleGranularRestoreInfoPdbRestoreParams":["dropDuplicatePDB","includeInRestore","pdbObjects#OraclePdbObjectInfo","renamePdbMap#KeyValuePair","restoreToExistingCdb","sourceCdbKeystorePassword","targetCdbKeystorePassword"],"OracleVlanInfo":["gateway","id","ipList","subnetIp"],"OracleDbChannel":["archiveLogRetentionDays","archiveLogRetentionHours","credentials#Credentials","databaseNodeList#OracleDatabaseHost","databaseUniqueName","databaseUuid","defaultChannelCount","dgRoleBasedBackup#DgRoleBasedBackup","enableDgPrimaryBackup","maxHostCount","rmanBackupType"],"DgRoleBasedBackup":["allowBackupArchivelogOnAnyRole","backupOnDgRole"],"RestoreSpfileOrPfileInfo":["fileLocation","shouldRestoreSpfileOrPfile"],"CommonOracleAppSourceConfig":["dbChannels#OracleDbChannel","granularRestoreInfo#RecoverOracleGranularRestoreInfo","nfsProtocol","oracleArchiveLogInfo#OracleArchiveLogInfo","oracleRecoveryValidationInfo#OracleRecoveryValidationInfo","recoveryMode","restoreSpfileOrPfileInfo#RestoreSpfileOrPfileInfo","restoreTimeUsecs","shellEvironmentVars#ShellKeyValuePair","useScnForRestore"],"OracleArchiveLogInfo":["archiveLogRestoreDest","rangeInfoVec#OracleRangeMetaInfo","rangeType"],"OraclePdbObjectInfo":["dbId","dbName"],"OracleDatabaseHost":["channelCount","hostId","port","sbtHostParams#OracleSbtHostParams"],"OracleRecoveryValidationInfo":["createDummyInstance"],"RecoveryObjectIdentifier":["id"],"ShellKeyValuePair":["key","value"],"RecoverOracleAppNewSourceConfig":["host#RecoveryObjectIdentifier","recoverDatabaseParams#CommonOracleAppSourceConfig","recoverViewParams#CommonOracleAppSourceConfig","recoveryTarget"],"Credentials":["username","password"]},"fields":["targetEnvironment","vlanConfig#RecoveryVlanConfig","oracleTargetParams#CommonRecoverOracleAppTargetParams"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params-recover-app-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-recover-app-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-recover-app-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "oracle-params-recovery-action" {
+			OracleParamsHelper.RecoveryAction = core.StringPtr(r.OracleParamsRecoveryAction)
+		}
+		if flag.Name == "sap-hana-params-recover-sap-hana-params" {
+			var SapHanaParamsRecoverSapHanaParams *backuprecoveryv1.RecoverSapHanaParams
+			err, msg := deserialize.Model(
+				r.SapHanaParamsRecoverSapHanaParams,
+				"sap-hana-params-recover-sap-hana-params",
+				"RecoverSapHanaParams",
+				backuprecoveryv1.UnmarshalRecoverSapHanaParams,
+				&SapHanaParamsRecoverSapHanaParams,
+			)
+			r.utils.HandleError(err, msg)
+			SapHanaParamsHelper.RecoverSapHanaParams = SapHanaParamsRecoverSapHanaParams
+			extraFieldPaths, err := r.utils.ValidateJSON(r.SapHanaParamsRecoverSapHanaParams, `{"schemas":{"RecoverUdaSnapshotParams":["snapshotId","pointInTimeUsecs","protectionGroupId","protectionGroupName","recoverFromStandby","objects#RecoverUdaObjectParams"],"RecoverUdaObjectParams":["objectId","objectName","overwrite","renameTo"]},"fields":["startDatabase","snapshots#RecoverUdaSnapshotParams","recoverTo","concurrency"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "sap-hana-params-recover-sap-hana-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params-recover-sap-hana-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params-recover-sap-hana-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "sap-hana-params-recovery-action" {
+			SapHanaParamsHelper.RecoveryAction = core.StringPtr(r.SapHanaParamsRecoveryAction)
 		}
 		if flag.Name == "physical-params-objects" {
 			var PhysicalParamsObjects []backuprecoveryv1.CommonRecoverObjectSnapshotParams
@@ -8364,7 +9628,7 @@ func (r *CreateRecoveryCommandRunner) Run(cmd *cobra.Command, args []string) {
 			)
 			r.utils.HandleError(err, msg)
 			KubernetesParamsHelper.RecoverNamespaceParams = KubernetesParamsRecoverNamespaceParams
-			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParamsRecoverNamespaceParams, `{"schemas":{"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"KubernetesNamespaceRecoveryTargetConfigNewSourceConfig":["source#KubernetesNamespaceRecoveryNewSourceConfigSource"],"RecoverKubernetesNamespaceParamsKubernetesTargetParams":["excludeParams#KubernetesFilterParams","excludedPvcs#KubernetesPvcInfo","includeParams#KubernetesFilterParams","objects#KubernetesRecoveryObjectParams","preserveMacAddress","recoverClusterScopedResources#RecoverClusterScopedResourcesParams","recoverProtectionGroupRunsParams#RecoverProtectionGroupRunParams","recoverPvcsOnly","recoveryRegionMigrationParams#KubernetesRecoveryMigrationParams","recoveryTargetConfig#KubernetesTargetParamsForRecoverKubernetesNamespaceRecoveryTargetConfig","recoveryZoneMigrationParams#KubernetesRecoveryMigrationParams","renameRecoveredNamespacesParams#KubernetesTargetParamsForRecoverKubernetesNamespaceRenameRecoveredNamespacesParams","skipClusterCompatibilityCheck","storageClass#KubernetesStorageClassParams"],"KubernetesTargetParamsForRecoverKubernetesNamespaceRecoveryTargetConfig":["newSourceConfig#KubernetesNamespaceRecoveryTargetConfigNewSourceConfig","recoverToNewSource"],"KubernetesPvcInfo":["metadataOnly"],"KubernetesLabel":[],"KubernetesStorageClassParams":["storageClassMapping#KubernetesLabel","useStorageClassMapping"],"KubernetesRecoveryObjectParams":["snapshotId","pointInTimeUsecs","protectionGroupId","protectionGroupName","recoverFromStandby","excludeParams#KubernetesFilterParams","includeParams#KubernetesFilterParams","recoverPvcsOnly","storageClass#KubernetesStorageClassParams","unbindPvcs","useInstantRecovery"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"KubernetesRecoveryMigrationParams":["currentValue","newValue"],"RecoverProtectionGroupRunParams":["archivalTargetId","protectionGroupId","protectionGroupInstanceId","protectionGroupRunId"],"KubernetesNamespaceRecoveryNewSourceConfigSource":["id"],"ResourceInstance":["entityId","name"],"RecoverClusterScopedResourcesParams":["snapshotId"],"RecoverKubernetesNamespaceParamsVlanConfig":["id","disableVlan"],"KubernetesTargetParamsForRecoverKubernetesNamespaceRenameRecoveredNamespacesParams":["prefix","suffix"]},"fields":["vlanConfig#RecoverKubernetesNamespaceParamsVlanConfig","targetEnvironment","kubernetesTargetParams#RecoverKubernetesNamespaceParamsKubernetesTargetParams"]}`)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.KubernetesParamsRecoverNamespaceParams, `{"schemas":{"ResourceInfo":["apiGroup","isClusterScoped","kind","name","resourceList#ResourceInstance","version"],"PreRecoveryHookParams":["command","containerImage","containerName","volumeMounts#RestoreHookVolumeMountParams"],"KubernetesNamespaceRecoveryTargetConfigNewSourceConfig":["source#KubernetesNamespaceRecoveryNewSourceConfigSource"],"RecoverKubernetesNamespaceParamsKubernetesTargetParams":["excludeParams#KubernetesFilterParams","excludedPvcs#KubernetesPvcInfo","includeParams#KubernetesFilterParams","objects#KubernetesRecoveryObjectParams","recoverClusterScopedResources#RecoverClusterScopedResourcesParams","recoverProtectionGroupRunsParams#RecoverProtectionGroupRunParams","recoverPvcsOnly","recoveryRegionMigrationParams#KubernetesRecoveryMigrationParams","recoveryTargetConfig#KubernetesTargetParamsForRecoverKubernetesNamespaceRecoveryTargetConfig","recoveryZoneMigrationParams#KubernetesRecoveryMigrationParams","renameRecoveredNamespacesParams#KubernetesTargetParamsForRecoverKubernetesNamespaceRenameRecoveredNamespacesParams","skipClusterCompatibilityCheck","storageClass#KubernetesStorageClassParams"],"KubernetesTargetParamsForRecoverKubernetesNamespaceRecoveryTargetConfig":["newSourceConfig#KubernetesNamespaceRecoveryTargetConfigNewSourceConfig","recoverToNewSource"],"KubernetesPvcInfo":[],"PostRecoveryHookParams":["command","commandTimeoutSecs","containerName","waitForReady","waitTimeoutSecs"],"KubernetesLabel":[],"KubernetesStorageClassParams":["storageClassMapping#KubernetesLabel","useStorageClassMapping"],"KubernetesRecoveryObjectParams":["snapshotId","pointInTimeUsecs","protectionGroupId","protectionGroupName","recoverFromStandby","excludeParams#KubernetesFilterParams","includeParams#KubernetesFilterParams","recoverPvcsOnly","restoreHooks#RestoreHookParams","storageClass#KubernetesStorageClassParams","unbindPvcs"],"KubernetesFilterParams":["labelCombinationMethod","labelFilterEntityType","labelVector#KubernetesLabel","objects","selectedResources#ResourceInfo"],"KubernetesRecoveryMigrationParams":["currentValue","newValue"],"RecoverProtectionGroupRunParams":["archivalTargetId","protectionGroupId","protectionGroupInstanceId","protectionGroupRunId"],"KubernetesNamespaceRecoveryNewSourceConfigSource":["id"],"ResourceInstance":["entityId","name"],"RestoreHookVolumeMountParams":["mountPath","name"],"RecoverClusterScopedResourcesParams":["excludedClusterScopedResources#KubernetesFilterParams","includedClusterScopedResources#KubernetesFilterParams","snapshotId"],"RecoverKubernetesNamespaceParamsVlanConfig":["id","disableVlan"],"RestoreHookParams":["labelSelector#KubernetesLabel","name","postHookErrorPolicy","postRecoveryHooks#PostRecoveryHookParams","preRecoveryHookTimeoutSecs","preRecoveryHooks#PreRecoveryHookParams"],"KubernetesTargetParamsForRecoverKubernetesNamespaceRenameRecoveredNamespacesParams":["prefix","suffix"]},"fields":["vlanConfig#RecoverKubernetesNamespaceParamsVlanConfig","targetEnvironment","kubernetesTargetParams#RecoverKubernetesNamespaceParamsKubernetesTargetParams"]}`)
 			if err != nil {
 				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
 					"FLAG_NAME": "kubernetes-params-recover-namespace-params",
@@ -8445,6 +9709,36 @@ func (r *CreateRecoveryCommandRunner) Run(cmd *cobra.Command, args []string) {
 		}
 	})
 
+	if !reflect.ValueOf(*Db2ParamsHelper).IsZero() {
+		if (OptionsModel.Db2Params == nil) {
+			OptionsModel.SetDb2Params(Db2ParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "Db2Params",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
+	if !reflect.ValueOf(*OracleParamsHelper).IsZero() {
+		if (OptionsModel.OracleParams == nil) {
+			OptionsModel.SetOracleParams(OracleParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "OracleParams",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
+	if !reflect.ValueOf(*SapHanaParamsHelper).IsZero() {
+		if (OptionsModel.SapHanaParams == nil) {
+			OptionsModel.SetSapHanaParams(SapHanaParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "SapHanaParams",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
 	if !reflect.ValueOf(*PhysicalParamsHelper).IsZero() {
 		if OptionsModel.PhysicalParams == nil {
 			OptionsModel.SetPhysicalParams(PhysicalParamsHelper)
@@ -8508,6 +9802,9 @@ func (r *CreateRecoveryCommandRunner) MakeRequest(OptionsModel backuprecoveryv1.
 		"parentRecoveryId",
 		"retrieveArchiveTasks",
 		"isMultiStageRestore",
+		"db2Params",
+		"oracleParams",
+		"sapHanaParams",
 		"physicalParams",
 		"kubernetesParams",
 		"mssqlParams",
@@ -8619,6 +9916,9 @@ func (r *GetRecoveryByIDCommandRunner) MakeRequest(OptionsModel backuprecoveryv1
 		"parentRecoveryId",
 		"retrieveArchiveTasks",
 		"isMultiStageRestore",
+		"db2Params",
+		"oracleParams",
+		"sapHanaParams",
 		"physicalParams",
 		"kubernetesParams",
 		"mssqlParams",
@@ -9342,7 +10642,10 @@ func GetConnectorAgentGroup(utils Utilities) *cobra.Command {
 	commands := []*cobra.Command{
 		GetListConnectorAgentsCommand(NewListConnectorAgentsCommandRunner(utils, ListConnectorAgentsRequestSender{})),
 		GetGetConnectorAgentConfigCommand(NewGetConnectorAgentConfigCommandRunner(utils, GetConnectorAgentConfigRequestSender{})),
+		GetUpgradeConnectorAgentsCommand(NewUpgradeConnectorAgentsCommandRunner(utils, UpgradeConnectorAgentsRequestSender{})),
+		GetGetConnectorAgentsUpgradeStatusCommand(NewGetConnectorAgentsUpgradeStatusCommandRunner(utils, GetConnectorAgentsUpgradeStatusRequestSender{})),
 		GetRegisterConnectorAgentCommand(NewRegisterConnectorAgentCommandRunner(utils, RegisterConnectorAgentRequestSender{})),
+		GetUnregisterConnectorAgentCommand(NewUnregisterConnectorAgentCommandRunner(utils, UnregisterConnectorAgentRequestSender{})),
 	}
 
 	command := &cobra.Command{
@@ -9546,6 +10849,214 @@ func (r *GetConnectorAgentConfigCommandRunner) MakeRequest(OptionsModel backupre
 	r.utils.ProcessResponse(DetailedResponse, ResponseErr)
 }
 
+// RequestSender for UpgradeConnectorAgents command
+type UpgradeConnectorAgentsRequestSender struct{}
+
+func (s UpgradeConnectorAgentsRequestSender) Send(optionsModel interface{}) (interface{}, *core.DetailedResponse, error) {
+	return ServiceInstance.UpgradeConnectorAgents(optionsModel.(*backuprecoveryv1.UpgradeConnectorAgentsOptions))
+}
+
+// Command Runner for UpgradeConnectorAgents command
+func NewUpgradeConnectorAgentsCommandRunner(utils Utilities, sender RequestSender) *UpgradeConnectorAgentsCommandRunner {
+	return &UpgradeConnectorAgentsCommandRunner{utils: utils, sender: sender}
+}
+
+type UpgradeConnectorAgentsCommandRunner struct {
+	TenantIds     string
+	ConnectionIds string
+	RetryForever  bool
+	RequiredFlags []string
+	sender        RequestSender
+	utils         Utilities
+}
+
+// Command mapping: connector-agent upgrade, GetUpgradeConnectorAgentsCommand
+func GetUpgradeConnectorAgentsCommand(r *UpgradeConnectorAgentsCommandRunner) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:                   "upgrade [--tenant-ids TENANT-IDS] [--connection-ids CONNECTION-IDS] [--retry-forever=RETRY-FOREVER]",
+		Short:                 translation.T("backup-recovery-connector-agent-upgrade-command-short-description"),
+		Long:                  translation.T("backup-recovery-connector-agent-upgrade-command-long-description"),
+		Run:                   r.Run,
+		DisableFlagsInUseLine: true,
+		Hidden:                true,
+		Annotations: map[string]string{
+			"x-cli-command-group": "connector-agent",
+			"x-cli-command":       "upgrade",
+			"x-cli-hidden":        "true",
+		},
+		Example: `  ibmcloud backup-recovery connector-agent upgrade \
+    --tenant-ids exampleString,anotherTestString \
+    --connection-ids 26,27 \
+    --retry-forever=true`,
+	}
+
+	cmd.Flags().StringVarP(&r.TenantIds, "tenant-ids", "", "", translation.T("backup-recovery-connector-agent-upgrade-tenant-ids-flag-description"))
+	cmd.Flags().StringVarP(&r.ConnectionIds, "connection-ids", "", "", translation.T("backup-recovery-connector-agent-upgrade-connection-ids-flag-description"))
+	cmd.Flags().BoolVarP(&r.RetryForever, "retry-forever", "", false, translation.T("backup-recovery-connector-agent-upgrade-retry-forever-flag-description"))
+
+	return cmd
+}
+
+// Primary logic for running UpgradeConnectorAgents
+func (r *UpgradeConnectorAgentsCommandRunner) Run(cmd *cobra.Command, args []string) {
+	Service.InitializeServiceInstance(cmd.Flags())
+
+	err := r.utils.ValidateRequiredFlags(r.RequiredFlags, cmd.Flags(), serviceName)
+	r.utils.HandleError(err, translation.T("root-command-error"))
+
+	r.utils.ConfirmRunningCommand()
+	OptionsModel := backuprecoveryv1.UpgradeConnectorAgentsOptions{}
+
+	// optional params should only be set when they are explicitly passed by the user
+	// otherwise, the default type values will be sent to the service
+	flagSet := cmd.Flags()
+	flagSet.Visit(func(flag *pflag.Flag) {
+		if flag.Name == "tenant-ids" {
+			var TenantIds []string
+			err, msg := deserialize.List(r.TenantIds, "tenant-ids", "JSON", &TenantIds)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetTenantIds(TenantIds)
+		}
+		if flag.Name == "connection-ids" {
+			var ConnectionIds []int64
+			err, msg := deserialize.List(r.ConnectionIds, "connection-ids", "JSON", &ConnectionIds)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetConnectionIds(ConnectionIds)
+		}
+		if flag.Name == "retry-forever" {
+			OptionsModel.SetRetryForever(r.RetryForever)
+		}
+	})
+
+	r.MakeRequest(OptionsModel)
+}
+
+func (r *UpgradeConnectorAgentsCommandRunner) MakeRequest(OptionsModel backuprecoveryv1.UpgradeConnectorAgentsOptions) {
+
+	// Set the operation metadata that will be passed to the utils package to help handling the response more correctly.
+	err := r.utils.SetOperationMetadata(utils.OperationMetadata{
+		OperationType: utils.OPCreate,
+	})
+	r.utils.HandleError(err, "")
+
+	_, DetailedResponse, ResponseErr := r.sender.Send(&OptionsModel)
+
+	r.utils.SetTableHeaderOrder([]string{
+		"upgradeId",
+		"tenantIds",
+		"connectionIds",
+	})
+
+	r.utils.ProcessResponse(DetailedResponse, ResponseErr)
+}
+
+// RequestSender for GetConnectorAgentsUpgradeStatus command
+type GetConnectorAgentsUpgradeStatusRequestSender struct{}
+
+func (s GetConnectorAgentsUpgradeStatusRequestSender) Send(optionsModel interface{}) (interface{}, *core.DetailedResponse, error) {
+	return ServiceInstance.GetConnectorAgentsUpgradeStatus(optionsModel.(*backuprecoveryv1.GetConnectorAgentsUpgradeStatusOptions))
+}
+
+// Command Runner for GetConnectorAgentsUpgradeStatus command
+func NewGetConnectorAgentsUpgradeStatusCommandRunner(utils Utilities, sender RequestSender) *GetConnectorAgentsUpgradeStatusCommandRunner {
+	return &GetConnectorAgentsUpgradeStatusCommandRunner{utils: utils, sender: sender}
+}
+
+type GetConnectorAgentsUpgradeStatusCommandRunner struct {
+	UpgradeID     string
+	TenantIds     string
+	ConnectionIds string
+	RequiredFlags []string
+	sender        RequestSender
+	utils         Utilities
+}
+
+// Command mapping: connector-agent status-upgrade, GetGetConnectorAgentsUpgradeStatusCommand
+func GetGetConnectorAgentsUpgradeStatusCommand(r *GetConnectorAgentsUpgradeStatusCommandRunner) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:                   "status-upgrade --upgrade-id UPGRADE-ID [--tenant-ids TENANT-IDS] [--connection-ids CONNECTION-IDS]",
+		Short:                 translation.T("backup-recovery-connector-agent-status-upgrade-command-short-description"),
+		Long:                  translation.T("backup-recovery-connector-agent-status-upgrade-command-long-description"),
+		Run:                   r.Run,
+		DisableFlagsInUseLine: true,
+		Hidden:                true,
+		Annotations: map[string]string{
+			"x-cli-command-group": "connector-agent",
+			"x-cli-command":       "status-upgrade",
+			"x-cli-hidden":        "true",
+		},
+		Example: `  ibmcloud backup-recovery connector-agent status-upgrade \
+    --upgrade-id 9fab83da-98cb-4f18-a7ba-b6f0435c9673 \
+    --tenant-ids exampleString,anotherTestString \
+    --connection-ids 26,27`,
+	}
+
+	cmd.Flags().StringVarP(&r.UpgradeID, "upgrade-id", "", "", translation.T("backup-recovery-connector-agent-status-upgrade-upgrade-id-flag-description"))
+	cmd.Flags().StringVarP(&r.TenantIds, "tenant-ids", "", "", translation.T("backup-recovery-connector-agent-status-upgrade-tenant-ids-flag-description"))
+	cmd.Flags().StringVarP(&r.ConnectionIds, "connection-ids", "", "", translation.T("backup-recovery-connector-agent-status-upgrade-connection-ids-flag-description"))
+	r.RequiredFlags = []string{
+		"upgrade-id",
+	}
+
+	return cmd
+}
+
+// Primary logic for running GetConnectorAgentsUpgradeStatus
+func (r *GetConnectorAgentsUpgradeStatusCommandRunner) Run(cmd *cobra.Command, args []string) {
+	Service.InitializeServiceInstance(cmd.Flags())
+
+	err := r.utils.ValidateRequiredFlags(r.RequiredFlags, cmd.Flags(), serviceName)
+	r.utils.HandleError(err, translation.T("root-command-error"))
+
+	r.utils.ConfirmRunningCommand()
+	OptionsModel := backuprecoveryv1.GetConnectorAgentsUpgradeStatusOptions{}
+
+	// optional params should only be set when they are explicitly passed by the user
+	// otherwise, the default type values will be sent to the service
+	flagSet := cmd.Flags()
+	flagSet.Visit(func(flag *pflag.Flag) {
+		if flag.Name == "upgrade-id" {
+			var UpgradeID *strfmt.UUID
+			err, msg := deserialize.SingleValue(r.UpgradeID, "upgrade-id", "UUID", &UpgradeID)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetUpgradeID(UpgradeID)
+		}
+		if flag.Name == "tenant-ids" {
+			var TenantIds []string
+			err, msg := deserialize.List(r.TenantIds, "tenant-ids", "JSON", &TenantIds)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetTenantIds(TenantIds)
+		}
+		if flag.Name == "connection-ids" {
+			var ConnectionIds []int64
+			err, msg := deserialize.List(r.ConnectionIds, "connection-ids", "JSON", &ConnectionIds)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetConnectionIds(ConnectionIds)
+		}
+	})
+
+	r.MakeRequest(OptionsModel)
+}
+
+func (r *GetConnectorAgentsUpgradeStatusCommandRunner) MakeRequest(OptionsModel backuprecoveryv1.GetConnectorAgentsUpgradeStatusOptions) {
+
+	// Set the operation metadata that will be passed to the utils package to help handling the response more correctly.
+	err := r.utils.SetOperationMetadata(utils.OperationMetadata{
+		OperationType: utils.OPRead,
+	})
+	r.utils.HandleError(err, "")
+
+	_, DetailedResponse, ResponseErr := r.sender.Send(&OptionsModel)
+
+	r.utils.SetTableHeaderOrder([]string{
+		"upgradeId",
+		"status",
+		"tenantStatuses",
+	})
+
+	r.utils.ProcessResponse(DetailedResponse, ResponseErr)
+}
+
 // RequestSender for RegisterConnectorAgent command
 type RegisterConnectorAgentRequestSender struct{}
 
@@ -9631,6 +11142,76 @@ func (r *RegisterConnectorAgentCommandRunner) MakeRequest(OptionsModel backuprec
 	// Set the operation metadata that will be passed to the utils package to help handling the response more correctly.
 	err := r.utils.SetOperationMetadata(utils.OperationMetadata{
 		OperationType: utils.OPCreate,
+	})
+	r.utils.HandleError(err, "")
+
+	_, DetailedResponse, ResponseErr := r.sender.Send(&OptionsModel)
+	r.utils.ProcessEmptyResponse(DetailedResponse, ResponseErr)
+}
+
+// RequestSender for UnregisterConnectorAgent command
+type UnregisterConnectorAgentRequestSender struct{}
+
+func (s UnregisterConnectorAgentRequestSender) Send(optionsModel interface{}) (interface{}, *core.DetailedResponse, error) {
+	res, err := ServiceInstance.UnregisterConnectorAgent(optionsModel.(*backuprecoveryv1.UnregisterConnectorAgentOptions))
+	// UnregisterConnectorAgent returns an empty response body
+	return nil, res, err
+}
+
+// Command Runner for UnregisterConnectorAgent command
+func NewUnregisterConnectorAgentCommandRunner(utils Utilities, sender RequestSender) *UnregisterConnectorAgentCommandRunner {
+	return &UnregisterConnectorAgentCommandRunner{utils: utils, sender: sender}
+}
+
+type UnregisterConnectorAgentCommandRunner struct {
+	ForceDeleteWithoutConfirm bool
+	RequiredFlags             []string
+	sender                    RequestSender
+	utils                     Utilities
+}
+
+// Command mapping: connector-agent unregister, GetUnregisterConnectorAgentCommand
+func GetUnregisterConnectorAgentCommand(r *UnregisterConnectorAgentCommandRunner) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:                   "unregister",
+		Short:                 translation.T("backup-recovery-connector-agent-unregister-command-short-description"),
+		Long:                  translation.T("backup-recovery-connector-agent-unregister-command-long-description"),
+		Run:                   r.Run,
+		DisableFlagsInUseLine: true,
+		Annotations: map[string]string{
+			"x-cli-command-group": "connector-agent",
+			"x-cli-command":       "unregister",
+		},
+		Example: `  ibmcloud backup-recovery connector-agent unregister`,
+	}
+	cmd.Flags().BoolVarP(&r.ForceDeleteWithoutConfirm, "force", "f", false, translation.T("force-flag-description"))
+
+	return cmd
+}
+
+// Primary logic for running UnregisterConnectorAgent
+func (r *UnregisterConnectorAgentCommandRunner) Run(cmd *cobra.Command, args []string) {
+	Service.InitializeServiceInstance(cmd.Flags())
+
+	err := r.utils.ValidateRequiredFlags(r.RequiredFlags, cmd.Flags(), serviceName)
+	r.utils.HandleError(err, translation.T("root-command-error"))
+
+	if !r.utils.ConfirmDelete(r.ForceDeleteWithoutConfirm) {
+		// confirm delete, exit otherwise
+		return
+	}
+
+	r.utils.ConfirmRunningCommand()
+	OptionsModel := backuprecoveryv1.UnregisterConnectorAgentOptions{}
+
+	r.MakeRequest(OptionsModel)
+}
+
+func (r *UnregisterConnectorAgentCommandRunner) MakeRequest(OptionsModel backuprecoveryv1.UnregisterConnectorAgentOptions) {
+
+	// Set the operation metadata that will be passed to the utils package to help handling the response more correctly.
+	err := r.utils.SetOperationMetadata(utils.OperationMetadata{
+		OperationType: utils.OPDelete,
 	})
 	r.utils.HandleError(err, "")
 
@@ -10178,38 +11759,50 @@ func NewDownloadAgentCommandRunner(utils Utilities, sender RequestSender) *Downl
 }
 
 type DownloadAgentCommandRunner struct {
-	XIBMTenantID           string
-	Platform               string
-	LinuxParams            string
+	XIBMTenantID string
+	Platform string
+	LinuxParams string
+	SapHanaParams string
+	SapOracleParams string
 	LinuxParamsPackageType string
-	OutputFilename         string
-	RequiredFlags          []string
-	sender                 RequestSender
-	utils                  Utilities
+	SapHanaParamsAgentType string
+	SapHanaParamsPackageType string
+	SapOracleParamsPackageType string
+	OutputFilename string
+	RequiredFlags []string
+	sender RequestSender
+	utils Utilities
 }
 
 // Command mapping: agent-download, GetDownloadAgentCommand
 func GetDownloadAgentCommand(r *DownloadAgentCommandRunner) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:                   "agent-download --xibm-tenant-id XIBM-TENANT-ID --platform PLATFORM [--linux-params (LINUX-PARAMS | @LINUX-PARAMS-FILE) | --linux-params-package-type LINUX-PARAMS-PACKAGE-TYPE]",
-		Short:                 translation.T("backup-recovery-agent-download-command-short-description"),
-		Long:                  translation.T("backup-recovery-agent-download-command-long-description"),
-		Run:                   r.Run,
+		Use: "agent-download --xibm-tenant-id XIBM-TENANT-ID --platform PLATFORM [--linux-params (LINUX-PARAMS | @LINUX-PARAMS-FILE) | --linux-params-package-type LINUX-PARAMS-PACKAGE-TYPE] [--sap-hana-params (SAP-HANA-PARAMS | @SAP-HANA-PARAMS-FILE) | --sap-hana-params-agent-type SAP-HANA-PARAMS-AGENT-TYPE --sap-hana-params-package-type SAP-HANA-PARAMS-PACKAGE-TYPE] [--sap-oracle-params (SAP-ORACLE-PARAMS | @SAP-ORACLE-PARAMS-FILE) | --sap-oracle-params-package-type SAP-ORACLE-PARAMS-PACKAGE-TYPE]",
+		Short: translation.T("backup-recovery-agent-download-command-short-description"),
+		Long: translation.T("backup-recovery-agent-download-command-long-description"),
+		Run: r.Run,
 		DisableFlagsInUseLine: true,
 		Annotations: map[string]string{
 			"x-cli-command": "agent-download",
 		},
 		Example: `  ibmcloud backup-recovery agent-download \
-	 --xibm-tenant-id tenantId \
-	 --platform kWindows \
-	 --linux-params '{"packageType": "kScript"}' \
-	 --output-file tempdir/example-output.txt`,
+    --xibm-tenant-id tenantId \
+    --platform kWindows \
+    --linux-params '{"packageType": "kScript"}' \
+    --sap-hana-params '{"agentType": "kJava", "packageType": "kScript"}' \
+    --sap-oracle-params '{"packageType": "kScript"}' \
+    --output-file tempdir/example-output.txt`,
 	}
 
 	cmd.Flags().StringVarP(&r.XIBMTenantID, "xibm-tenant-id", "", "", translation.T("backup-recovery-agent-download-xibm-tenant-id-flag-description"))
 	cmd.Flags().StringVarP(&r.Platform, "platform", "", "", translation.T("backup-recovery-agent-download-platform-flag-description"))
 	cmd.Flags().StringVarP(&r.LinuxParams, "linux-params", "", "", translation.T("backup-recovery-agent-download-linux-params-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParams, "sap-hana-params", "", "", translation.T("backup-recovery-agent-download-sap-hana-params-flag-description"))
+	cmd.Flags().StringVarP(&r.SapOracleParams, "sap-oracle-params", "", "", translation.T("backup-recovery-agent-download-sap-oracle-params-flag-description"))
 	cmd.Flags().StringVarP(&r.LinuxParamsPackageType, "linux-params-package-type", "", "", translation.T("backup-recovery-agent-download-linux-params-package-type-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsAgentType, "sap-hana-params-agent-type", "", "", translation.T("backup-recovery-agent-download-sap-hana-params-agent-type-flag-description"))
+	cmd.Flags().StringVarP(&r.SapHanaParamsPackageType, "sap-hana-params-package-type", "", "", translation.T("backup-recovery-agent-download-sap-hana-params-package-type-flag-description"))
+	cmd.Flags().StringVarP(&r.SapOracleParamsPackageType, "sap-oracle-params-package-type", "", "", translation.T("backup-recovery-agent-download-sap-oracle-params-package-type-flag-description"))
 	cmd.Flags().StringVarP(&r.OutputFilename, "output-file", "", "", translation.T("output-file-flag-description"))
 	r.RequiredFlags = []string{
 		"xibm-tenant-id",
@@ -10231,6 +11824,8 @@ func (r *DownloadAgentCommandRunner) Run(cmd *cobra.Command, args []string) {
 	r.utils.ConfirmRunningCommand()
 	OptionsModel := backuprecoveryv1.DownloadAgentOptions{}
 	LinuxParamsHelper := &backuprecoveryv1.LinuxAgentParams{}
+	SapHanaParamsHelper := &backuprecoveryv1.SapHanaAgentParams{}
+	SapOracleParamsHelper := &backuprecoveryv1.SapOracleAgentParams{}
 
 	// optional params should only be set when they are explicitly passed by the user
 	// otherwise, the default type values will be sent to the service
@@ -10270,8 +11865,73 @@ func (r *DownloadAgentCommandRunner) Run(cmd *cobra.Command, args []string) {
 				}))
 			}
 		}
+		if flag.Name == "sap-hana-params" {
+			var SapHanaParams *backuprecoveryv1.SapHanaAgentParams
+			err, msg := deserialize.Model(
+				r.SapHanaParams,
+				"sap-hana-params",
+				"SapHanaAgentParams",
+				backuprecoveryv1.UnmarshalSapHanaAgentParams,
+				&SapHanaParams,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetSapHanaParams(SapHanaParams)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.SapHanaParams, `{"fields":["agentType","packageType"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "sap-hana-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "sap-hana-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
+		if flag.Name == "sap-oracle-params" {
+			var SapOracleParams *backuprecoveryv1.SapOracleAgentParams
+			err, msg := deserialize.Model(
+				r.SapOracleParams,
+				"sap-oracle-params",
+				"SapOracleAgentParams",
+				backuprecoveryv1.UnmarshalSapOracleAgentParams,
+				&SapOracleParams,
+			)
+			r.utils.HandleError(err, msg)
+			OptionsModel.SetSapOracleParams(SapOracleParams)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.SapOracleParams, `{"fields":["packageType"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "sap-oracle-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "sap-oracle-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "sap-oracle-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
+		}
 		if flag.Name == "linux-params-package-type" {
 			LinuxParamsHelper.PackageType = core.StringPtr(r.LinuxParamsPackageType)
+		}
+		if flag.Name == "sap-hana-params-agent-type" {
+			SapHanaParamsHelper.AgentType = core.StringPtr(r.SapHanaParamsAgentType)
+		}
+		if flag.Name == "sap-hana-params-package-type" {
+			SapHanaParamsHelper.PackageType = core.StringPtr(r.SapHanaParamsPackageType)
+		}
+		if flag.Name == "sap-oracle-params-package-type" {
+			SapOracleParamsHelper.PackageType = core.StringPtr(r.SapOracleParamsPackageType)
 		}
 	})
 
@@ -10281,6 +11941,26 @@ func (r *DownloadAgentCommandRunner) Run(cmd *cobra.Command, args []string) {
 		} else {
 			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
 				"FLAG_NAME": "LinuxParams",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
+	if !reflect.ValueOf(*SapHanaParamsHelper).IsZero() {
+		if (OptionsModel.SapHanaParams == nil) {
+			OptionsModel.SetSapHanaParams(SapHanaParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "SapHanaParams",
+			}))
+			r.utils.HandleError(flagErr, "")
+		}
+	}
+	if !reflect.ValueOf(*SapOracleParamsHelper).IsZero() {
+		if (OptionsModel.SapOracleParams == nil) {
+			OptionsModel.SetSapOracleParams(SapOracleParamsHelper)
+		} else {
+			flagErr := errors.New(translation.T("mutually-exclusive-fields", map[string]interface{}{
+				"FLAG_NAME": "SapOracleParams",
 			}))
 			r.utils.HandleError(flagErr, "")
 		}
@@ -10415,7 +12095,7 @@ func GetGetDataSourceConnectorLogsCommand(r *GetDataSourceConnectorLogsCommandRu
 			"x-cli-command": "data-source-connector-logs",
 		},
 		Example: `  ibmcloud backup-recovery data-source-connector-logs 
-		 --access-token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRoLXR5cGUiOiIxIiwiZG9tYWluIjoiTE9DQUwiLCJleHBpcmF0aW9uLXRpbWUiOiIxNzM4NjY0NTI2IiwiaW4tY2x1c3RlciI6dHJ1ZSwibG9jYWxlIjoiZW4tdXMiLCJyb2xlcyI6IkNPSEVTSVRZX0FETUlOIiwic2lkcy1oYXNoIjoidG9CT3FhSllHUVhOTEF6ZWN5TTh1S05vbXNMT1VnbFVQUjYwNTJkdmJIYyIsInVzZXItc2lkIjoiUy0xLTEwMC0yMS0xMDY3Mjc0Mi0zOTcxMDE1MS0xIiwidXNlcm5hbWUiOiJhZG1pbiJ9.CiW0yedyrx7GQeI9GxloKU-zcuHUDCt0jvcz6H2bGd0ABNUWxryX22xNzEzAYIjoU3qdaS1hF7ch9WzKU-Jnk3eh2wmn_Ezb8Qe_gmxmeXRxKqPGSnVYZdMREXQsPJYfbncyftr-iiOluPZ52UgzkcBS2MeRIur5UEYNCumZqoYDVXAxLbuEyBhIrWMPQMUAe2gym4QRd6U-zmtMoLwa6DlKyzJsV_75mR-B9Vg9Aq78_DjXTgX6Lbq_IJJHplL83Sd1vJhlMO92C1Zm8AF2n_PeyDeFbUtU6TfCS6BlqFAfFv1sxDjKLAoPqmNagvEB-w_HeW_dfjGLfNUzqc3JUQ`,
+		 --access-token ACCESS_TOKEN`,
 	}
 	cmd.Flags().StringVarP(&r.AccessToken, "access-token", "", "", translation.T("backup-recovery-connector-logs-access-token-description"))
 	r.RequiredFlags = []string{
@@ -10496,7 +12176,7 @@ func GetRegisterDataSourceConnectorCommand(r *RegisterDataSourceConnectorCommand
 			"x-cli-command": "data-source-connector-register",
 		},
 		Example: `  ibmcloud backup-recovery data-source-connector-register \
-	 --access-token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRoLXR5cGUiOiIxIiwiZG9tYWluIjoiTE9DQUwiLCJleHBpcmF0aW9uLXRpbWUiOiIxNzM4NjY0NTI2IiwiaW4tY2x1c3RlciI6dHJ1ZSwibG9jYWxlIjoiZW4tdXMiLCJyb2xlcyI6IkNPSEVTSVRZX0FETUlOIiwic2lkcy1oYXNoIjoidG9CT3FhSllHUVhOTEF6ZWN5TTh1S05vbXNMT1VnbFVQUjYwNTJkdmJIYyIsInVzZXItc2lkIjoiUy0xLTEwMC0yMS0xMDY3Mjc0Mi0zOTcxMDE1MS0xIiwidXNlcm5hbWUiOiJhZG1pbiJ9.CiW0yedyrx7GQeI9GxloKU-zcuHUDCt0jvcz6H2bGd0ABNUWxryX22xNzEzAYIjoU3qdaS1hF7ch9WzKU-Jnk3eh2wmn_Ezb8Qe_gmxmeXRxKqPGSnVYZdMREXQsPJYfbncyftr-iiOluPZ52UgzkcBS2MeRIur5UEYNCumZqoYDVXAxLbuEyBhIrWMPQMUAe2gym4QRd6U-zmtMoLwa6DlKyzJsV_75mR-B9Vg9Aq78_DjXTgX6Lbq_IJJHplL83Sd1vJhlMO92C1Zm8AF2n_PeyDeFbUtU6TfCS6BlqFAfFv1sxDjKLAoPqmNagvEB-w_HeW_dfjGLfNUzqc3JUQ
+	 --access-token ACCESS_TOKEN
 	 --registration-token exampleString \
 	 --connector-id 26`,
 	}
@@ -10585,7 +12265,7 @@ func GetGetDataSourceConnectorStatusCommand(r *GetDataSourceConnectorStatusComma
 			"x-cli-command": "data-source-connector-status",
 		},
 		Example: `  ibmcloud backup-recovery data-source-connector-status
-		 --access-token eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRoLXR5cGUiOiIxIiwiZG9tYWluIjoiTE9DQUwiLCJleHBpcmF0aW9uLXRpbWUiOiIxNzM4NjY0NTI2IiwiaW4tY2x1c3RlciI6dHJ1ZSwibG9jYWxlIjoiZW4tdXMiLCJyb2xlcyI6IkNPSEVTSVRZX0FETUlOIiwic2lkcy1oYXNoIjoidG9CT3FhSllHUVhOTEF6ZWN5TTh1S05vbXNMT1VnbFVQUjYwNTJkdmJIYyIsInVzZXItc2lkIjoiUy0xLTEwMC0yMS0xMDY3Mjc0Mi0zOTcxMDE1MS0xIiwidXNlcm5hbWUiOiJhZG1pbiJ9.CiW0yedyrx7GQeI9GxloKU-zcuHUDCt0jvcz6H2bGd0ABNUWxryX22xNzEzAYIjoU3qdaS1hF7ch9WzKU-Jnk3eh2wmn_Ezb8Qe_gmxmeXRxKqPGSnVYZdMREXQsPJYfbncyftr-iiOluPZ52UgzkcBS2MeRIur5UEYNCumZqoYDVXAxLbuEyBhIrWMPQMUAe2gym4QRd6U-zmtMoLwa6DlKyzJsV_75mR-B9Vg9Aq78_DjXTgX6Lbq_IJJHplL83Sd1vJhlMO92C1Zm8AF2n_PeyDeFbUtU6TfCS6BlqFAfFv1sxDjKLAoPqmNagvEB-w_HeW_dfjGLfNUzqc3JUQ
+		 --access-token ACCESS_TOKEN
 		 `,
 	}
 
@@ -10932,7 +12612,7 @@ func GetGetObjectSnapshotsCommand(r *GetObjectSnapshotsCommandRunner) *cobra.Com
 	 --protection-group-ids protectionGroupId1 \
 	 --run-instance-ids 26,27 \
 	 --region-ids regionId1 \
-	 --object-action-keys kVMware,kHyperV,kVCD,kAzure,kGCP,kKVM,kAcropolis,kAWS,kAWSNative,kAwsS3,kAWSSnapshotManager,kRDSSnapshotManager,kAuroraSnapshotManager,kAwsRDSPostgresBackup,kAwsRDSPostgres,kAwsAuroraPostgres,kAzureNative,kAzureSQL,kAzureSnapshotManager,kPhysical,kPhysicalFiles,kGPFS,kElastifile,kNetapp,kGenericNas,kIsilon,kFlashBlade,kPure,kIbmFlashSystem,kSQL,kExchange,kAD,kOracle,kView,kRemoteAdapter,kO365,kO365PublicFolders,kO365Teams,kO365Group,kO365Exchange,kO365OneDrive,kO365Sharepoint,kKubernetes,kCassandra,kMongoDB,kCouchbase,kHdfs,kHive,kHBase,kSAPHANA,kUDA,kSfdc,kO365ExchangeCSM,kO365OneDriveCSM,kO365SharepointCSM`,
+    --object-action-keys kVMware,kHyperV,kVCD,kAzure,kGCP,kKVM,kAcropolis,kAWS,kAWSNative,kAwsS3,kAWSSnapshotManager,kRDSSnapshotManager,kAuroraSnapshotManager,kAwsRDSPostgresBackup,kAwsRDSPostgres,kAwsAuroraPostgres,kAzureNative,kAzureSQL,kAzureSnapshotManager,kPhysical,kPhysicalFiles,kGPFS,kElastifile,kNetapp,kGenericNas,kIsilon,kFlashBlade,kPure,kIbmFlashSystem,kSQL,kExchange,kAD,kOracle,kView,kRemoteAdapter,kO365,kO365PublicFolders,kO365Teams,kO365Group,kO365Exchange,kO365OneDrive,kO365Sharepoint,kKubernetes,kCassandra,kMongoDB,kCouchbase,kHdfs,kHive,kHBase,kSAPHANA,kDB2,kUDA,kSfdc,kO365ExchangeCSM,kO365OneDriveCSM,kO365SharepointCSM`,
 	}
 
 	cmd.Flags().Int64VarP(&r.ID, "id", "", 0, translation.T("backup-recovery-object-snapshots-list-id-flag-description"))
@@ -11242,6 +12922,8 @@ type ConstructMetaInfoCommandRunner struct {
 	OracleParams                     string
 	SfdcParams                       string
 	KubernetesParamsObjectID         int64
+	OracleParamsFetchRacInfoOnly bool
+	OracleParamsTargetRacConfigParams string
 	OracleParamsBaseDir              string
 	OracleParamsDbFileDestination    string
 	OracleParamsDbName               string
@@ -11273,7 +12955,7 @@ func GetConstructMetaInfoCommand(r *ConstructMetaInfoCommandRunner) *cobra.Comma
     --snapshot-id exampleString \
     --environment kVMware \
     --kubernetes-params '{"objectId": 26}' \
-    --oracle-params '{"baseDir": "exampleString", "dbFileDestination": "exampleString", "dbName": "exampleString", "homeDir": "exampleString", "isClone": true, "isDisasterRecovery": true, "isGranularRestore": true, "isRecoveryValidation": true}' \
+    --oracle-params '{"fetchRacInfoOnly": true, "targetRacConfigParams": {"spfileLocation": "exampleString", "targetRacNodeInfoVec": [{"hostAgentId": "exampleString", "hostFqdn": "exampleString", "sourceInstanceName": "exampleString", "targetInstanceName": "exampleString"}]}, "baseDir": "exampleString", "dbFileDestination": "exampleString", "dbName": "exampleString", "homeDir": "exampleString", "isClone": true, "isDisasterRecovery": true, "isGranularRestore": true, "isRecoveryValidation": true}' \
     --sfdc-params '{"metaInfoType": "DependentObjects", "objectName": "exampleString"}'`,
 	}
 
@@ -11283,6 +12965,8 @@ func GetConstructMetaInfoCommand(r *ConstructMetaInfoCommandRunner) *cobra.Comma
 	cmd.Flags().StringVarP(&r.OracleParams, "oracle-params", "", "", translation.T("backup-recovery-meta-info-create-oracle-params-flag-description"))
 	cmd.Flags().StringVarP(&r.SfdcParams, "sfdc-params", "", "", translation.T("backup-recovery-meta-info-create-sfdc-params-flag-description"))
 	cmd.Flags().Int64VarP(&r.KubernetesParamsObjectID, "kubernetes-params-object-id", "", 0, translation.T("backup-recovery-meta-info-create-kubernetes-params-object-id-flag-description"))
+	cmd.Flags().BoolVarP(&r.OracleParamsFetchRacInfoOnly, "oracle-params-fetch-rac-info-only", "", false, translation.T("backup-recovery-meta-info-create-oracle-params-fetch-rac-info-only-flag-description"))
+	cmd.Flags().StringVarP(&r.OracleParamsTargetRacConfigParams, "oracle-params-target-rac-config-params", "", "", translation.T("backup-recovery-meta-info-create-oracle-params-target-rac-config-params-flag-description"))
 	cmd.Flags().StringVarP(&r.OracleParamsBaseDir, "oracle-params-base-dir", "", "", translation.T("backup-recovery-meta-info-create-oracle-params-base-dir-flag-description"))
 	cmd.Flags().StringVarP(&r.OracleParamsDbFileDestination, "oracle-params-db-file-destination", "", "", translation.T("backup-recovery-meta-info-create-oracle-params-db-file-destination-flag-description"))
 	cmd.Flags().StringVarP(&r.OracleParamsDbName, "oracle-params-db-name", "", "", translation.T("backup-recovery-meta-info-create-oracle-params-db-name-flag-description"))
@@ -11364,7 +13048,7 @@ func (r *ConstructMetaInfoCommandRunner) Run(cmd *cobra.Command, args []string) 
 			)
 			r.utils.HandleError(err, msg)
 			OptionsModel.SetOracleParams(OracleParams)
-			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParams, `{"fields":["baseDir","isGranularRestore","dbFileDestination","isDisasterRecovery","dbName","isRecoveryValidation","isClone","homeDir"]}`)
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParams, `{"schemas":{"TargetRacNodeInfo":["hostAgentId","hostFqdn","sourceInstanceName","targetInstanceName"],"TargetRacConfigParams":["spfileLocation","targetRacNodeInfoVec#TargetRacNodeInfo"]},"fields":["fetchRacInfoOnly","baseDir","isGranularRestore","targetRacConfigParams#TargetRacConfigParams","dbFileDestination","isDisasterRecovery","dbName","isRecoveryValidation","isClone","homeDir"]}`)
 			if err != nil {
 				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
 					"FLAG_NAME": "oracle-params",
@@ -11411,6 +13095,37 @@ func (r *ConstructMetaInfoCommandRunner) Run(cmd *cobra.Command, args []string) 
 		}
 		if flag.Name == "kubernetes-params-object-id" {
 			KubernetesParamsHelper.ObjectID = core.Int64Ptr(r.KubernetesParamsObjectID)
+		}
+		if flag.Name == "oracle-params-fetch-rac-info-only" {
+			OracleParamsHelper.FetchRacInfoOnly = core.BoolPtr(r.OracleParamsFetchRacInfoOnly)
+		}
+		if flag.Name == "oracle-params-target-rac-config-params" {
+			var OracleParamsTargetRacConfigParams *backuprecoveryv1.TargetRacConfigParams
+			err, msg := deserialize.Model(
+				r.OracleParamsTargetRacConfigParams,
+				"oracle-params-target-rac-config-params",
+				"TargetRacConfigParams",
+				backuprecoveryv1.UnmarshalTargetRacConfigParams,
+				&OracleParamsTargetRacConfigParams,
+			)
+			r.utils.HandleError(err, msg)
+			OracleParamsHelper.TargetRacConfigParams = OracleParamsTargetRacConfigParams
+			extraFieldPaths, err := r.utils.ValidateJSON(r.OracleParamsTargetRacConfigParams, `{"schemas":{"TargetRacNodeInfo":["hostAgentId","hostFqdn","sourceInstanceName","targetInstanceName"]},"fields":["spfileLocation","targetRacNodeInfoVec#TargetRacNodeInfo"]}`)
+			if err != nil {
+				r.utils.HandleError(err, translation.T("json-parsing-error", map[string]interface{}{
+					"FLAG_NAME": "oracle-params-target-rac-config-params",
+				}))
+			} else if len(extraFieldPaths) == 1 {
+				r.utils.Warn(translation.T("extraneous-json-field", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-target-rac-config-params",
+					"FIELD_PATH": extraFieldPaths[0],
+				}))
+			} else if len(extraFieldPaths) > 1 {
+				r.utils.Warn(translation.T("extraneous-json-fields", map[string]interface{}{
+					"FLAG_NAME":  "oracle-params-target-rac-config-params",
+					"FIELD_PATH": strings.Join(extraFieldPaths, ", "),
+				}))
+			}
 		}
 		if flag.Name == "oracle-params-base-dir" {
 			OracleParamsHelper.BaseDir = core.StringPtr(r.OracleParamsBaseDir)
@@ -11742,6 +13457,9 @@ func (r *CreateDownloadFilesAndFoldersRecoveryCommandRunner) MakeRequest(Options
 		"parentRecoveryId",
 		"retrieveArchiveTasks",
 		"isMultiStageRestore",
+		"db2Params",
+		"oracleParams",
+		"sapHanaParams",
 		"physicalParams",
 		"kubernetesParams",
 		"mssqlParams",
@@ -12404,7 +14122,7 @@ func GetSearchIndexedObjectsCommand(r *SearchIndexedObjectsCommandRunner) *cobra
 	 --couchbase-params '{"couchbaseObjectTypes": ["CouchbaseBuckets"], "searchString": "searchString", "sourceIds": [26,27]}' \
 	 --email-params '{"attendeesAddresses": ["attendee1@domain.com"], "bccRecipientAddresses": ["bccrecipient@domain.com"], "ccRecipientAddresses": ["ccrecipient@domain.com"], "createdEndTimeSecs": 26, "createdStartTimeSecs": 26, "dueDateEndTimeSecs": 26, "dueDateStartTimeSecs": 26, "emailAddress": "email@domain.com", "emailSubject": "Email Subject", "firstName": "First Name", "folderNames": ["folder1"], "hasAttachment": true, "lastModifiedEndTimeSecs": 26, "lastModifiedStartTimeSecs": 26, "lastName": "Last Name", "middleName": "Middle Name", "organizerAddress": "organizer@domain.com", "receivedEndTimeSecs": 26, "receivedStartTimeSecs": 26, "recipientAddresses": ["recipient@domain.com"], "senderAddress": "sender@domain.com", "sourceEnvironment": "kO365", "taskStatusTypes": ["NotStarted","InProgress","Completed","WaitingOnOthers","Deferred"], "types": ["Email","Folder","Calendar","Contact","Task","Note"], "o365Params": {"domainIds": [26,27], "mailboxIds": [26,27]}}' \
 	 --exchange-params '{"searchString": "searchString"}' \
-	 --file-params '{"searchString": "searchString", "types": ["File","Directory","Symlink"], "sourceEnvironments": ["kVMware","kHyperV","kSQL","kView","kRemoteAdapter","kPhysical","kPhysicalFiles","kPure","kIbmFlashSystem","kAzure","kNetapp","kGenericNas","kAcropolis","kIsilon","kGPFS","kKVM","kAWS","kExchange","kOracle","kGCP","kFlashBlade","kO365","kHyperFlex","kKubernetes","kElastifile","kSAPHANA","kUDA","kSfdc"], "sourceIds": [26,27], "objectIds": [26,27]}' \
+    --file-params '{"searchString": "searchString", "types": ["File","Directory","Symlink"], "sourceEnvironments": ["kVMware","kHyperV","kSQL","kView","kRemoteAdapter","kPhysical","kPhysicalFiles","kPure","kIbmFlashSystem","kAzure","kNetapp","kGenericNas","kAcropolis","kIsilon","kGPFS","kKVM","kAWS","kExchange","kOracle","kGCP","kFlashBlade","kO365","kHyperFlex","kKubernetes","kElastifile","kSAPHANA","kDB2","kUDA","kSfdc"], "sourceIds": [26,27], "objectIds": [26,27]}' \
 	 --hbase-params '{"hbaseObjectTypes": ["HbaseNamespaces","HbaseTables"], "searchString": "searchString", "sourceIds": [26,27]}' \
 	 --hdfs-params '{"hdfsTypes": ["HDFSFolders","HDFSFiles"], "searchString": "searchString", "sourceIds": [26,27]}' \
 	 --hive-params '{"hiveObjectTypes": ["HiveDatabases","HiveTables","HivePartitions"], "searchString": "searchString", "sourceIds": [26,27]}' \
@@ -13970,7 +15688,7 @@ func GetSearchObjectsCommand(r *SearchObjectsCommandRunner) *cobra.Command {
 	 --xibm-tenant-id tenantId \
 	 --request-initiator-type UIUser \
 	 --search-string searchString \
-    --environments kPhysical,kSQL,kKubernetes \
+    --environments kPhysical,kSQL,kKubernetes,kOracle,kSAPHANA,kDB2 \
 	 --protection-types kAgent,kNative,kSnapshotManager,kRDSSnapshotManager,kAuroraSnapshotManager,kAwsS3,kAwsRDSPostgresBackup,kAwsAuroraPostgres,kAwsRDSPostgres,kAzureSQL,kFile,kVolume \
 	 --protection-group-ids protectionGroupId1 \
 	 --object-ids 26,27 \
@@ -14258,7 +15976,7 @@ func GetSearchProtectedObjectsCommand(r *SearchProtectedObjectsCommandRunner) *c
 	 --xibm-tenant-id tenantId \
 	 --request-initiator-type UIUser \
 	 --search-string searchString \
-    --environments kPhysical,kSQL,kKubernetes \
+    --environments kPhysical,kSQL,kKubernetes,kOracle,kSAPHANA,kDB2 \
 	 --snapshot-actions RecoverVMs,RecoverFiles,InstantVolumeMount,RecoverVmDisks,MountVolumes,RecoverVApps,RecoverRDS,RecoverAurora,RecoverS3Buckets,RecoverApps,RecoverNasVolume,RecoverPhysicalVolumes,RecoverSystem,RecoverSanVolumes,RecoverNamespaces,RecoverObjects,DownloadFilesAndFolders,RecoverPublicFolders,RecoverVAppTemplates,RecoverMailbox,RecoverOneDrive,RecoverMsTeam,RecoverMsGroup,RecoverSharePoint,ConvertToPst,RecoverSfdcRecords,RecoverAzureSQL,DownloadChats,RecoverRDSPostgres,RecoverMailboxCSM,RecoverOneDriveCSM,RecoverSharePointCSM \
 	 --object-action-key kPhysical \
 	 --protection-group-ids protectionGroupId1 \
@@ -14399,6 +16117,97 @@ func (r *SearchProtectedObjectsCommandRunner) MakeRequest(OptionsModel backuprec
 		"objects",
 		"metadata",
 		"numResults",
+	})
+
+	r.utils.ProcessResponse(DetailedResponse, ResponseErr)
+}
+
+// RequestSender for PerformKubernetesComponentUpgradeAction command
+type PerformKubernetesComponentUpgradeActionRequestSender struct{}
+
+func (s PerformKubernetesComponentUpgradeActionRequestSender) Send(optionsModel interface{}) (interface{}, *core.DetailedResponse, error) {
+	return ServiceInstance.PerformKubernetesComponentUpgradeAction(optionsModel.(*backuprecoveryv1.PerformKubernetesComponentUpgradeActionOptions))
+}
+
+// Command Runner for PerformKubernetesComponentUpgradeAction command
+func NewPerformKubernetesComponentUpgradeActionCommandRunner(utils Utilities, sender RequestSender) *PerformKubernetesComponentUpgradeActionCommandRunner {
+	return &PerformKubernetesComponentUpgradeActionCommandRunner{utils: utils, sender: sender}
+}
+
+type PerformKubernetesComponentUpgradeActionCommandRunner struct {
+	SourceID int64
+	XIBMTenantID string
+	Action string
+	RequiredFlags []string
+	sender RequestSender
+	utils Utilities
+}
+
+// Command mapping: perform-kubernetes-component-upgrade-action, GetPerformKubernetesComponentUpgradeActionCommand
+func GetPerformKubernetesComponentUpgradeActionCommand(r *PerformKubernetesComponentUpgradeActionCommandRunner) *cobra.Command {
+	cmd := &cobra.Command{
+		Use: "perform-kubernetes-component-upgrade-action --source-id SOURCE-ID --xibm-tenant-id XIBM-TENANT-ID [--action ACTION]",
+		Short: translation.T("backup-recovery-perform-kubernetes-component-upgrade-action-command-short-description"),
+		Long: translation.T("backup-recovery-perform-kubernetes-component-upgrade-action-command-long-description"),
+		Run: r.Run,
+		DisableFlagsInUseLine: true,
+		Example: `  ibmcloud backup-recovery perform-kubernetes-component-upgrade-action \
+    --source-id 26 \
+    --xibm-tenant-id tenantId \
+    --action Approve`,
+	}
+
+	cmd.Flags().Int64VarP(&r.SourceID, "source-id", "", 0, translation.T("backup-recovery-perform-kubernetes-component-upgrade-action-source-id-flag-description"))
+	cmd.Flags().StringVarP(&r.XIBMTenantID, "xibm-tenant-id", "", "", translation.T("backup-recovery-perform-kubernetes-component-upgrade-action-xibm-tenant-id-flag-description"))
+	cmd.Flags().StringVarP(&r.Action, "action", "", "", translation.T("backup-recovery-perform-kubernetes-component-upgrade-action-action-flag-description"))
+	r.RequiredFlags = []string{
+		"source-id",
+		"xibm-tenant-id",
+	}
+
+	return cmd
+}
+
+// Primary logic for running PerformKubernetesComponentUpgradeAction
+func (r *PerformKubernetesComponentUpgradeActionCommandRunner) Run(cmd *cobra.Command, args []string) {
+	Service.InitializeServiceInstance(cmd.Flags())
+
+	err := r.utils.ValidateRequiredFlags(r.RequiredFlags, cmd.Flags(), serviceName)
+	r.utils.HandleError(err, translation.T("root-command-error"))
+
+	r.utils.ConfirmRunningCommand()
+	OptionsModel := backuprecoveryv1.PerformKubernetesComponentUpgradeActionOptions{}
+
+	// optional params should only be set when they are explicitly passed by the user
+	// otherwise, the default type values will be sent to the service
+	flagSet := cmd.Flags()
+	flagSet.Visit(func(flag *pflag.Flag) {
+		if flag.Name == "source-id" {
+			OptionsModel.SetSourceID(r.SourceID)
+		}
+		if flag.Name == "xibm-tenant-id" {
+			OptionsModel.SetXIBMTenantID(r.XIBMTenantID)
+		}
+		if flag.Name == "action" {
+			OptionsModel.SetAction(r.Action)
+		}
+	})
+
+	r.MakeRequest(OptionsModel)
+}
+
+func (r *PerformKubernetesComponentUpgradeActionCommandRunner) MakeRequest(OptionsModel backuprecoveryv1.PerformKubernetesComponentUpgradeActionOptions) {
+
+	// Set the operation metadata that will be passed to the utils package to help handling the response more correctly.
+	err := r.utils.SetOperationMetadata(utils.OperationMetadata{
+		OperationType: utils.OPCreate,
+	})
+	r.utils.HandleError(err, "")
+
+	_, DetailedResponse, ResponseErr := r.sender.Send(&OptionsModel)
+
+	r.utils.SetTableHeaderOrder([]string{
+		"message",
 	})
 
 	r.utils.ProcessResponse(DetailedResponse, ResponseErr)

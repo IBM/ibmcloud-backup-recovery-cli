@@ -140,8 +140,13 @@ func GetBackupRecoveryV1Command(utils Utilities) *cobra.Command {
 		GetVaultRecoveryScanCommand(NewVaultRecoveryScanCommandRunner(utils, VaultRecoveryScanRequestSender{})),
 		GetSearchIndexedObjectsCommand(NewSearchIndexedObjectsCommandRunner(utils, SearchIndexedObjectsRequestSender{})),
 		GetSearchObjectsCommand(NewSearchObjectsCommandRunner(utils, SearchObjectsRequestSender{})),
-		GetGetProgressMonitorsCommand(NewGetProgressMonitorsCommandRunner(utils, GetProgressMonitorsRequestSender{})),
 		GetSearchProtectedObjectsCommand(NewSearchProtectedObjectsCommandRunner(utils, SearchProtectedObjectsRequestSender{})),
+		GetPerformKubernetesComponentUpgradeActionCommand(NewPerformKubernetesComponentUpgradeActionCommandRunner(utils, PerformKubernetesComponentUpgradeActionRequestSender{})),
+		GetGetProgressMonitorsCommand(NewGetProgressMonitorsCommandRunner(utils, GetProgressMonitorsRequestSender{})),
+		GetListTenantsCommand(NewListTenantsCommandRunner(utils, ListTenantsRequestSender{})),
+		GetCreateTenantCommand(NewCreateTenantCommandRunner(utils, CreateTenantRequestSender{})),
+		GetUpdateTenantCommand(NewUpdateTenantCommandRunner(utils, UpdateTenantRequestSender{})),
+		GetDeleteTenantCommand(NewDeleteTenantCommandRunner(utils, DeleteTenantRequestSender{})),
 		GetGetUsersCommand(NewGetUsersCommandRunner(utils, GetUsersRequestSender{})),
 		GetUpdateUserCommand(NewUpdateUserCommandRunner(utils, UpdateUserRequestSender{})),
 		GetConfigCommand(NewConfigCommandRunner(utils)),
@@ -190,6 +195,7 @@ func GetBackupRecoveryV1Command(utils Utilities) *cobra.Command {
 	// these flags pertain to all commands and are visible in help
 	backupRecoveryCommand.PersistentFlags().StringVar(utils.ExposeOutputFormatVar(), "output", "table", translation.T("output-global-flag-description"))
 	backupRecoveryCommand.PersistentFlags().StringVarP(utils.ExposeJMESQueryVar(), "jmes-query", "j", "", translation.T("jmes-query-global-flag-description"))
+	backupRecoveryCommand.PersistentFlags().StringVar(&localService.ServiceURL, "service-url", "", translation.T("service-url-global-flag-description"))
 	backupRecoveryCommand.PersistentFlags().BoolP("quiet", "q", false, translation.T("quiet-global-flag-description"))
 
 	// Hide all flags except -h (help) and -q (quiet) from help output

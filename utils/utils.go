@@ -502,7 +502,7 @@ func (u *Utils) Print(message string) {
 func (u *Utils) Warn(message string) {
 	// wrapper around the Warn message in the ui package,
 	// which sends messages to stderr instead of stdout
-	u.ui.Warn(message)
+	u.ui.Warn("%s", message)
 }
 
 func (u *Utils) Prompt(message string, options *terminal.PromptOptions) *terminal.Prompt {

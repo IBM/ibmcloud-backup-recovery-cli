@@ -1,5 +1,5 @@
 /**
- * (C) Copyright IBM Corp. 2024.
+ * (C) Copyright IBM Corp. 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,13 +17,12 @@
 package backuprecoveryv1_test
 
 import (
-	"ibmcloud-backup-recovery-cli/plugin/commands/backuprecoveryv1"
-	"ibmcloud-backup-recovery-cli/testing_utilities"
-	"os"
-
 	. "github.com/onsi/ginkgo"
 	. "github.com/onsi/gomega"
 	"github.com/spf13/cobra"
+	"ibmcloud-backup-recovery-cli/plugin/commands/backuprecoveryv1"
+	"ibmcloud-backup-recovery-cli/testing_utilities"
+	"os"
 )
 
 var positiveFakeUtils = testing_utilities.NewPositiveTestUtilities()
@@ -63,7 +62,7 @@ var _ = AfterSuite(func() {
 var _ = Describe("BackupRecoveryV1", func() {
 	// ensure the service instance is newly created during each test
 	BeforeEach(func() {
-		backuprecoveryv1.ServiceInstance = nil
+	  backuprecoveryv1.ServiceInstance = nil
 	})
 
 	Describe("ListProtectionSources", func() {
@@ -159,6 +158,65 @@ var _ = Describe("BackupRecoveryV1", func() {
 		})
 	})
 
+	Describe("ListProtectionSourcesRegistrationInfo", func() {
+		// put together mock arguments
+		XIBMTenantID := `--xibm-tenant-id=tenantId`
+		Environments := `--environments=kVMware,kSQL,kView,kPuppeteer,kPhysical,kPure,kNetapp,kGenericNas,kHyperV,kAcropolis,kAzure,kPhysicalFiles,kIsilon,kGPFS,kKVM,kAWS,kExchange,kHyperVVSS,kOracle,kGCP,kFlashBlade,kAWSNative,kVCD,kO365,kO365Outlook,kHyperFlex,kGCPNative,kKubernetes,kCassandra,kMongoDB,kCouchbase,kHdfs,kHive,kHBase,kUDA,kAwsS3`
+		Ids := `--ids=26,27`
+		IncludeEntityPermissionInfo := `--include-entity-permission-info=true`
+		Sids := `--sids=testString,anotherTestString`
+		IncludeSourceCredentials := `--include-source-credentials=true`
+		EncryptionKey := `--encryption-key=testString`
+		IncludeApplicationsTreeInfo := `--include-applications-tree-info=true`
+		PruneNonCriticalInfo := `--prune-non-critical-info=true`
+		RequestInitiatorType := `--request-initiator-type=testString`
+		UseCachedData := `--use-cached-data=true`
+		IncludeExternalMetadata := `--include-external-metadata=true`
+		MaintenanceStatus := `--maintenance-status=UnderMaintenance`
+		TenantIds := `--tenant-ids=testString,anotherTestString`
+		AllUnderHierarchy := `--all-under-hierarchy=true`
+
+		args := []string{
+			XIBMTenantID,
+			Environments,
+			Ids,
+			IncludeEntityPermissionInfo,
+			Sids,
+			IncludeSourceCredentials,
+			EncryptionKey,
+			IncludeApplicationsTreeInfo,
+			PruneNonCriticalInfo,
+			RequestInitiatorType,
+			UseCachedData,
+			IncludeExternalMetadata,
+			MaintenanceStatus,
+			TenantIds,
+			AllUnderHierarchy,
+		}
+
+		It("Puts together ListProtectionSourcesRegistrationInfo options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewListProtectionSourcesRegistrationInfoCommandRunner(positiveFakeUtils, ListProtectionSourcesRegistrationInfoMockSender{})
+			command := backuprecoveryv1.GetListProtectionSourcesRegistrationInfoCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for ListProtectionSourcesRegistrationInfo", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewListProtectionSourcesRegistrationInfoCommandRunner(negativeFakeUtils, ListProtectionSourcesRegistrationInfoErrorSender{})
+			command := backuprecoveryv1.GetListProtectionSourcesRegistrationInfoCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
 	Describe("GetSourceRegistrations", func() {
 		// put together mock arguments
 		XIBMTenantID := `--xibm-tenant-id=tenantId`
@@ -214,7 +272,10 @@ var _ = Describe("BackupRecoveryV1", func() {
 		ConnectorGroupID := `--connector-group-id=26`
 		AdvancedConfigs := `--advanced-configs=[{"key": "configKey", "value": "configValue"}]`
 		DataSourceConnectionID := `--data-source-connection-id=DatasourceConnectionId`
+		KubernetesParams := `--kubernetes-params={"autoProtectConfig": {"errorMessage": "testString", "isDefaultAutoProtected": true, "policyId": "testString", "protectionGroupId": "testString", "storageDomainId": 26}, "clientPrivateKey": "testString", "cohesityDataprotectPluginImageLocation": "testString", "dataMoverImageLocation": "testString", "datamoverHostportNumber": 38, "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}, "endpoint": "testString", "initContainerImageLocation": "testString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "testString", "registryBaseUrl": "testString", "resourceAnnotations": [{"key": "testString", "value": "testString"}], "resourceLabels": [{"key": "testString", "value": "testString"}], "sanFields": ["testString","anotherTestString"], "serviceAnnotations": [{"key": "testString", "value": "testString"}], "upgradeMode": "kManual", "veleroAwsPluginImageLocation": "testString", "veleroImageLocation": "testString", "veleroOpenshiftPluginImageLocation": "testString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "testString", "value": "testString"}], "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}}]}`
 		PhysicalParams := `--physical-params={"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}`
+		Db2Params := `--db2-params={"hostOsType": "kLinux"}`
+		SapHanaParams := `--sap-hana-params={"backintProtocolVersion": "1.0", "hosts": ["testString","anotherTestString"], "scriptDir": "testString", "sourceName": "testString"}`
 
 		args := []string{
 			XIBMTenantID,
@@ -227,7 +288,10 @@ var _ = Describe("BackupRecoveryV1", func() {
 			ConnectorGroupID,
 			AdvancedConfigs,
 			DataSourceConnectionID,
+			KubernetesParams,
 			PhysicalParams,
+			Db2Params,
+			SapHanaParams,
 		}
 
 		It("Puts together RegisterProtectionSource options model", func() {
@@ -258,10 +322,25 @@ var _ = Describe("BackupRecoveryV1", func() {
 			if AdvancedConfigsFileErr != nil {
 				Fail(AdvancedConfigsFileErr.Error())
 			}
+			KubernetesParamsContents := []byte(`{"autoProtectConfig": {"errorMessage": "testString", "isDefaultAutoProtected": true, "policyId": "testString", "protectionGroupId": "testString", "storageDomainId": 26}, "clientPrivateKey": "testString", "cohesityDataprotectPluginImageLocation": "testString", "dataMoverImageLocation": "testString", "datamoverHostportNumber": 38, "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}, "endpoint": "testString", "initContainerImageLocation": "testString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "testString", "registryBaseUrl": "testString", "resourceAnnotations": [{"key": "testString", "value": "testString"}], "resourceLabels": [{"key": "testString", "value": "testString"}], "sanFields": ["testString","anotherTestString"], "serviceAnnotations": [{"key": "testString", "value": "testString"}], "upgradeMode": "kManual", "veleroAwsPluginImageLocation": "testString", "veleroImageLocation": "testString", "veleroOpenshiftPluginImageLocation": "testString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "testString", "value": "testString"}], "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}}]}`)
+			KubernetesParamsFileErr := os.WriteFile("tempdir/kubernetes-params.json", KubernetesParamsContents, 0644)
+			if KubernetesParamsFileErr != nil {
+				Fail(KubernetesParamsFileErr.Error())
+			}
 			PhysicalParamsContents := []byte(`{"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}`)
 			PhysicalParamsFileErr := os.WriteFile("tempdir/physical-params.json", PhysicalParamsContents, 0644)
 			if PhysicalParamsFileErr != nil {
 				Fail(PhysicalParamsFileErr.Error())
+			}
+			Db2ParamsContents := []byte(`{"hostOsType": "kLinux"}`)
+			Db2ParamsFileErr := os.WriteFile("tempdir/db2-params.json", Db2ParamsContents, 0644)
+			if Db2ParamsFileErr != nil {
+				Fail(Db2ParamsFileErr.Error())
+			}
+			SapHanaParamsContents := []byte(`{"backintProtocolVersion": "1.0", "hosts": ["testString","anotherTestString"], "scriptDir": "testString", "sourceName": "testString"}`)
+			SapHanaParamsFileErr := os.WriteFile("tempdir/sap-hana-params.json", SapHanaParamsContents, 0644)
+			if SapHanaParamsFileErr != nil {
+				Fail(SapHanaParamsFileErr.Error())
 			}
 
 			XIBMTenantID := `--xibm-tenant-id=tenantId`
@@ -274,7 +353,10 @@ var _ = Describe("BackupRecoveryV1", func() {
 			ConnectorGroupID := `--connector-group-id=26`
 			AdvancedConfigs := `--advanced-configs=@tempdir/advanced-configs.json`
 			DataSourceConnectionID := `--data-source-connection-id=DatasourceConnectionId`
+			KubernetesParams := `--kubernetes-params=@tempdir/kubernetes-params.json`
 			PhysicalParams := `--physical-params=@tempdir/physical-params.json`
+			Db2Params := `--db2-params=@tempdir/db2-params.json`
+			SapHanaParams := `--sap-hana-params=@tempdir/sap-hana-params.json`
 
 			argsWithFiles := []string{
 				XIBMTenantID,
@@ -287,7 +369,10 @@ var _ = Describe("BackupRecoveryV1", func() {
 				ConnectorGroupID,
 				AdvancedConfigs,
 				DataSourceConnectionID,
+				KubernetesParams,
 				PhysicalParams,
+				Db2Params,
+				SapHanaParams,
 			}
 			command.SetArgs(argsWithFiles)
 
@@ -356,7 +441,10 @@ var _ = Describe("BackupRecoveryV1", func() {
 		AdvancedConfigs := `--advanced-configs=[{"key": "configKey", "value": "configValue"}]`
 		DataSourceConnectionID := `--data-source-connection-id=DatasourceConnectionId`
 		LastModifiedTimestampUsecs := `--last-modified-timestamp-usecs=26`
+		Db2Params := `--db2-params={"hostOsType": "kLinux"}`
+		SapHanaParams := `--sap-hana-params={"backintProtocolVersion": "1.0", "hosts": ["testString","anotherTestString"], "scriptDir": "testString", "sourceName": "testString"}`
 		PhysicalParams := `--physical-params={"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}`
+		KubernetesParams := `--kubernetes-params={"autoProtectConfig": {"errorMessage": "testString", "isDefaultAutoProtected": true, "policyId": "testString", "protectionGroupId": "testString", "storageDomainId": 26}, "clientPrivateKey": "testString", "cohesityDataprotectPluginImageLocation": "testString", "dataMoverImageLocation": "testString", "datamoverHostportNumber": 38, "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}, "endpoint": "testString", "initContainerImageLocation": "testString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "testString", "registryBaseUrl": "testString", "resourceAnnotations": [{"key": "testString", "value": "testString"}], "resourceLabels": [{"key": "testString", "value": "testString"}], "sanFields": ["testString","anotherTestString"], "serviceAnnotations": [{"key": "testString", "value": "testString"}], "upgradeMode": "kManual", "veleroAwsPluginImageLocation": "testString", "veleroImageLocation": "testString", "veleroOpenshiftPluginImageLocation": "testString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "testString", "value": "testString"}], "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}}]}`
 
 		args := []string{
 			ID,
@@ -371,7 +459,10 @@ var _ = Describe("BackupRecoveryV1", func() {
 			AdvancedConfigs,
 			DataSourceConnectionID,
 			LastModifiedTimestampUsecs,
+			Db2Params,
+			SapHanaParams,
 			PhysicalParams,
+			KubernetesParams,
 		}
 
 		It("Puts together UpdateProtectionSourceRegistration options model", func() {
@@ -402,10 +493,25 @@ var _ = Describe("BackupRecoveryV1", func() {
 			if AdvancedConfigsFileErr != nil {
 				Fail(AdvancedConfigsFileErr.Error())
 			}
+			Db2ParamsContents := []byte(`{"hostOsType": "kLinux"}`)
+			Db2ParamsFileErr := os.WriteFile("tempdir/db2-params.json", Db2ParamsContents, 0644)
+			if Db2ParamsFileErr != nil {
+				Fail(Db2ParamsFileErr.Error())
+			}
+			SapHanaParamsContents := []byte(`{"backintProtocolVersion": "1.0", "hosts": ["testString","anotherTestString"], "scriptDir": "testString", "sourceName": "testString"}`)
+			SapHanaParamsFileErr := os.WriteFile("tempdir/sap-hana-params.json", SapHanaParamsContents, 0644)
+			if SapHanaParamsFileErr != nil {
+				Fail(SapHanaParamsFileErr.Error())
+			}
 			PhysicalParamsContents := []byte(`{"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}`)
 			PhysicalParamsFileErr := os.WriteFile("tempdir/physical-params.json", PhysicalParamsContents, 0644)
 			if PhysicalParamsFileErr != nil {
 				Fail(PhysicalParamsFileErr.Error())
+			}
+			KubernetesParamsContents := []byte(`{"autoProtectConfig": {"errorMessage": "testString", "isDefaultAutoProtected": true, "policyId": "testString", "protectionGroupId": "testString", "storageDomainId": 26}, "clientPrivateKey": "testString", "cohesityDataprotectPluginImageLocation": "testString", "dataMoverImageLocation": "testString", "datamoverHostportNumber": 38, "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}, "endpoint": "testString", "initContainerImageLocation": "testString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "testString", "registryBaseUrl": "testString", "resourceAnnotations": [{"key": "testString", "value": "testString"}], "resourceLabels": [{"key": "testString", "value": "testString"}], "sanFields": ["testString","anotherTestString"], "serviceAnnotations": [{"key": "testString", "value": "testString"}], "upgradeMode": "kManual", "veleroAwsPluginImageLocation": "testString", "veleroImageLocation": "testString", "veleroOpenshiftPluginImageLocation": "testString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "testString", "value": "testString"}], "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}}]}`)
+			KubernetesParamsFileErr := os.WriteFile("tempdir/kubernetes-params.json", KubernetesParamsContents, 0644)
+			if KubernetesParamsFileErr != nil {
+				Fail(KubernetesParamsFileErr.Error())
 			}
 
 			ID := `--id=26`
@@ -420,7 +526,10 @@ var _ = Describe("BackupRecoveryV1", func() {
 			AdvancedConfigs := `--advanced-configs=@tempdir/advanced-configs.json`
 			DataSourceConnectionID := `--data-source-connection-id=DatasourceConnectionId`
 			LastModifiedTimestampUsecs := `--last-modified-timestamp-usecs=26`
+			Db2Params := `--db2-params=@tempdir/db2-params.json`
+			SapHanaParams := `--sap-hana-params=@tempdir/sap-hana-params.json`
 			PhysicalParams := `--physical-params=@tempdir/physical-params.json`
+			KubernetesParams := `--kubernetes-params=@tempdir/kubernetes-params.json`
 
 			argsWithFiles := []string{
 				ID,
@@ -435,7 +544,10 @@ var _ = Describe("BackupRecoveryV1", func() {
 				AdvancedConfigs,
 				DataSourceConnectionID,
 				LastModifiedTimestampUsecs,
+				Db2Params,
+				SapHanaParams,
 				PhysicalParams,
+				KubernetesParams,
 			}
 			command.SetArgs(argsWithFiles)
 
@@ -494,10 +606,12 @@ var _ = Describe("BackupRecoveryV1", func() {
 		// put together mock arguments
 		ID := `--id=26`
 		XIBMTenantID := `--xibm-tenant-id=tenantId`
+		DeleteConnectorAgent := `--delete-connector-agent=true`
 
 		args := []string{
 			ID,
 			XIBMTenantID,
+			DeleteConnectorAgent,
 		}
 
 		It("Puts together DeleteProtectionSourceRegistration options model", func() {
@@ -642,6 +756,7 @@ var _ = Describe("BackupRecoveryV1", func() {
 		ExcludeLinkedPolicies := `--exclude-linked-policies=true`
 		IncludeReplicatedPolicies := `--include-replicated-policies=true`
 		IncludeStats := `--include-stats=true`
+		VaultIds := `--vault-ids=26,27`
 
 		args := []string{
 			XIBMTenantID,
@@ -652,6 +767,7 @@ var _ = Describe("BackupRecoveryV1", func() {
 			ExcludeLinkedPolicies,
 			IncludeReplicatedPolicies,
 			IncludeStats,
+			VaultIds,
 		}
 
 		It("Puts together GetProtectionPolicies options model", func() {
@@ -685,8 +801,8 @@ var _ = Describe("BackupRecoveryV1", func() {
 		Description := `--description=Protection Policy`
 		BlackoutWindow := `--blackout-window=[{"day": "Sunday", "startTime": {"hour": 1, "minute": 15, "timeZone": "America/Los_Angeles"}, "endTime": {"hour": 1, "minute": 15, "timeZone": "America/Los_Angeles"}, "configId": "Config-Id"}]`
 		ExtendedRetention := `--extended-retention=[{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]`
-		RemoteTargetPolicy := `--remote-target-policy={"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}`
-		CascadedTargetsConfig := `--cascaded-targets-config=[{"sourceClusterId": 26, "remoteTargets": {"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}}]`
+		RemoteTargetPolicy := `--remote-target-policy={"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetName": "Failover-External", "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}`
+		CascadedTargetsConfig := `--cascaded-targets-config=[{"sourceClusterId": 26, "remoteTargets": {"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetName": "Failover-External", "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}}]`
 		RetryOptions := `--retry-options={"retries": 0, "retryIntervalMins": 1}`
 		DataLock := `--data-lock=Compliance`
 		Version := `--version=38`
@@ -744,12 +860,12 @@ var _ = Describe("BackupRecoveryV1", func() {
 			if ExtendedRetentionFileErr != nil {
 				Fail(ExtendedRetentionFileErr.Error())
 			}
-			RemoteTargetPolicyContents := []byte(`{"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}`)
+			RemoteTargetPolicyContents := []byte(`{"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetName": "Failover-External", "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}`)
 			RemoteTargetPolicyFileErr := os.WriteFile("tempdir/remote-target-policy.json", RemoteTargetPolicyContents, 0644)
 			if RemoteTargetPolicyFileErr != nil {
 				Fail(RemoteTargetPolicyFileErr.Error())
 			}
-			CascadedTargetsConfigContents := []byte(`[{"sourceClusterId": 26, "remoteTargets": {"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}}]`)
+			CascadedTargetsConfigContents := []byte(`[{"sourceClusterId": 26, "remoteTargets": {"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetName": "Failover-External", "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}}]`)
 			CascadedTargetsConfigFileErr := os.WriteFile("tempdir/cascaded-targets-config.json", CascadedTargetsConfigContents, 0644)
 			if CascadedTargetsConfigFileErr != nil {
 				Fail(CascadedTargetsConfigFileErr.Error())
@@ -853,8 +969,8 @@ var _ = Describe("BackupRecoveryV1", func() {
 		Description := `--description=Protection Policy`
 		BlackoutWindow := `--blackout-window=[{"day": "Sunday", "startTime": {"hour": 1, "minute": 15, "timeZone": "America/Los_Angeles"}, "endTime": {"hour": 1, "minute": 15, "timeZone": "America/Los_Angeles"}, "configId": "Config-Id"}]`
 		ExtendedRetention := `--extended-retention=[{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]`
-		RemoteTargetPolicy := `--remote-target-policy={"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}`
-		CascadedTargetsConfig := `--cascaded-targets-config=[{"sourceClusterId": 26, "remoteTargets": {"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}}]`
+		RemoteTargetPolicy := `--remote-target-policy={"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetName": "testString", "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}`
+		CascadedTargetsConfig := `--cascaded-targets-config=[{"sourceClusterId": 26, "remoteTargets": {"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetName": "testString", "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}}]`
 		RetryOptions := `--retry-options={"retries": 0, "retryIntervalMins": 1}`
 		DataLock := `--data-lock=Compliance`
 		Version := `--version=38`
@@ -913,12 +1029,12 @@ var _ = Describe("BackupRecoveryV1", func() {
 			if ExtendedRetentionFileErr != nil {
 				Fail(ExtendedRetentionFileErr.Error())
 			}
-			RemoteTargetPolicyContents := []byte(`{"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}`)
+			RemoteTargetPolicyContents := []byte(`{"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetName": "testString", "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}`)
 			RemoteTargetPolicyFileErr := os.WriteFile("tempdir/remote-target-policy.json", RemoteTargetPolicyContents, 0644)
 			if RemoteTargetPolicyFileErr != nil {
 				Fail(RemoteTargetPolicyFileErr.Error())
 			}
-			CascadedTargetsConfigContents := []byte(`[{"sourceClusterId": 26, "remoteTargets": {"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}}]`)
+			CascadedTargetsConfigContents := []byte(`[{"sourceClusterId": 26, "remoteTargets": {"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetName": "testString", "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}}]`)
 			CascadedTargetsConfigFileErr := os.WriteFile("tempdir/cascaded-targets-config.json", CascadedTargetsConfigContents, 0644)
 			if CascadedTargetsConfigFileErr != nil {
 				Fail(CascadedTargetsConfigFileErr.Error())
@@ -1015,13 +1131,13 @@ var _ = Describe("BackupRecoveryV1", func() {
 
 	Describe("GetProtectionGroups", func() {
 		// put together mock arguments
-		XIBMTenantID := `--xibm-tenant-id=tenantID`
+		XIBMTenantID := `--xibm-tenant-id=tenantId`
 		RequestInitiatorType := `--request-initiator-type=UIUser`
 		Ids := `--ids=protectionGroupId1`
 		Names := `--names=policyName1`
 		PolicyIds := `--policy-ids=policyId1`
 		IncludeGroupsWithDatalockOnly := `--include-groups-with-datalock-only=true`
-		Environments := `--environments=kPhysical,kSQL`
+		Environments := `--environments=kPhysical,kSQL,kKubernetes,kOracle,kSAPHANA,kDB2`
 		IsActive := `--is-active=true`
 		IsDeleted := `--is-deleted=true`
 		IsPaused := `--is-paused=true`
@@ -1101,9 +1217,14 @@ var _ = Describe("BackupRecoveryV1", func() {
 		AbortInBlackouts := `--abort-in-blackouts=true`
 		PauseInBlackouts := `--pause-in-blackouts=true`
 		IsPaused := `--is-paused=true`
+		PausedNote := `--paused-note=testString`
 		AdvancedConfigs := `--advanced-configs=[{"key": "configKey", "value": "configValue"}]`
-		PhysicalParams := `--physical-params={"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}`
-		MssqlParams := `--mssql-params={"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}`
+		Db2Params := `--db2-params={"backupJobArguments": [{"key": "configKey", "value": "configValue"}], "concurrency": 8, "excludeObjectIds": [26,27], "mounts": 1, "objects": [{"id": 26, "name": "testString"}], "sourceId": 26}`
+		OracleParams := `--oracle-params={"fullAutoKillTimeoutSecs": 26, "incrAutoKillTimeoutSecs": 26, "logAutoKillTimeoutSecs": 26, "nfsProtocol": "kNoProtocol", "objects": [{"dbParams": [{"databaseId": 26, "dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "testString", "password": "testString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "testString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "testString", "viewFsPath": "testString", "vipList": ["testString","anotherTestString"], "vlanInfoList": [{"gateway": "testString", "id": 38, "ipList": ["testString","anotherTestString"], "subnetIp": "testString"}]}}], "databaseUniqueName": "testString", "databaseUuid": "testString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}]}], "sourceId": 26}], "persistMountpoints": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}}`
+		SapHanaParams := `--sap-hana-params={"concurrency": 8, "delta": "testString", "excludeObjectIds": [26,27], "objects": [{"id": 26, "name": "testString"}], "sourceId": 26}`
+		PhysicalParams := `--physical-params={"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}`
+		MssqlParams := `--mssql-params={"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}`
+		KubernetesParams := `--kubernetes-params={"clusterScopedResourceInclusionPolicy": "kIncludeAll", "enableIndexing": true, "excludeLabelIds": [26,27,26,27],[26,27, 26,27], "excludeObjectIds": [26,27], "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "labelIds": [26,27,26,27],[26,27, 26,27], "leverageCSISnapshot": true, "nonSnapshotBackup": true, "objects": [{"backupOnlyPvc": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "excludePvcs": [{}], "excludedResources": ["testString","anotherTestString"], "failBackupOnHookFailure": true, "id": 26, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includePvcs": [{}], "includedResources": ["testString","anotherTestString"], "quiesceGroups": [{"quiesceMode": "kQuiesceTogether", "quiesceRules": [{"podSelectorLabels": [{}], "postSnapshotHooks": [{"commands": ["testString","anotherTestString"], "container": "testString", "failOnError": true, "timeout": 26}], "preSnapshotHooks": [{"commands": ["testString","anotherTestString"], "container": "testString", "failOnError": true, "timeout": 26}]}]}]}], "snapshotTimeoutSeconds": 38, "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}, "volumeBackupFailure": true}`
 
 		args := []string{
 			XIBMTenantID,
@@ -1121,9 +1242,14 @@ var _ = Describe("BackupRecoveryV1", func() {
 			AbortInBlackouts,
 			PauseInBlackouts,
 			IsPaused,
+			PausedNote,
 			AdvancedConfigs,
+			Db2Params,
+			OracleParams,
+			SapHanaParams,
 			PhysicalParams,
 			MssqlParams,
+			KubernetesParams,
 		}
 
 		It("Puts together CreateProtectionGroup options model", func() {
@@ -1164,15 +1290,35 @@ var _ = Describe("BackupRecoveryV1", func() {
 			if AdvancedConfigsFileErr != nil {
 				Fail(AdvancedConfigsFileErr.Error())
 			}
-			PhysicalParamsContents := []byte(`{"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}`)
+			Db2ParamsContents := []byte(`{"backupJobArguments": [{"key": "configKey", "value": "configValue"}], "concurrency": 8, "excludeObjectIds": [26,27], "mounts": 1, "objects": [{"id": 26, "name": "testString"}], "sourceId": 26}`)
+			Db2ParamsFileErr := os.WriteFile("tempdir/db2-params.json", Db2ParamsContents, 0644)
+			if Db2ParamsFileErr != nil {
+				Fail(Db2ParamsFileErr.Error())
+			}
+			OracleParamsContents := []byte(`{"fullAutoKillTimeoutSecs": 26, "incrAutoKillTimeoutSecs": 26, "logAutoKillTimeoutSecs": 26, "nfsProtocol": "kNoProtocol", "objects": [{"dbParams": [{"databaseId": 26, "dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "testString", "password": "testString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "testString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "testString", "viewFsPath": "testString", "vipList": ["testString","anotherTestString"], "vlanInfoList": [{"gateway": "testString", "id": 38, "ipList": ["testString","anotherTestString"], "subnetIp": "testString"}]}}], "databaseUniqueName": "testString", "databaseUuid": "testString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}]}], "sourceId": 26}], "persistMountpoints": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}}`)
+			OracleParamsFileErr := os.WriteFile("tempdir/oracle-params.json", OracleParamsContents, 0644)
+			if OracleParamsFileErr != nil {
+				Fail(OracleParamsFileErr.Error())
+			}
+			SapHanaParamsContents := []byte(`{"concurrency": 8, "delta": "testString", "excludeObjectIds": [26,27], "objects": [{"id": 26, "name": "testString"}], "sourceId": 26}`)
+			SapHanaParamsFileErr := os.WriteFile("tempdir/sap-hana-params.json", SapHanaParamsContents, 0644)
+			if SapHanaParamsFileErr != nil {
+				Fail(SapHanaParamsFileErr.Error())
+			}
+			PhysicalParamsContents := []byte(`{"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}`)
 			PhysicalParamsFileErr := os.WriteFile("tempdir/physical-params.json", PhysicalParamsContents, 0644)
 			if PhysicalParamsFileErr != nil {
 				Fail(PhysicalParamsFileErr.Error())
 			}
-			MssqlParamsContents := []byte(`{"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}`)
+			MssqlParamsContents := []byte(`{"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}`)
 			MssqlParamsFileErr := os.WriteFile("tempdir/mssql-params.json", MssqlParamsContents, 0644)
 			if MssqlParamsFileErr != nil {
 				Fail(MssqlParamsFileErr.Error())
+			}
+			KubernetesParamsContents := []byte(`{"clusterScopedResourceInclusionPolicy": "kIncludeAll", "enableIndexing": true, "excludeLabelIds": [26,27,26,27],[26,27, 26,27], "excludeObjectIds": [26,27], "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "labelIds": [26,27,26,27],[26,27, 26,27], "leverageCSISnapshot": true, "nonSnapshotBackup": true, "objects": [{"backupOnlyPvc": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "excludePvcs": [{}], "excludedResources": ["testString","anotherTestString"], "failBackupOnHookFailure": true, "id": 26, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includePvcs": [{}], "includedResources": ["testString","anotherTestString"], "quiesceGroups": [{"quiesceMode": "kQuiesceTogether", "quiesceRules": [{"podSelectorLabels": [{}], "postSnapshotHooks": [{"commands": ["testString","anotherTestString"], "container": "testString", "failOnError": true, "timeout": 26}], "preSnapshotHooks": [{"commands": ["testString","anotherTestString"], "container": "testString", "failOnError": true, "timeout": 26}]}]}]}], "snapshotTimeoutSeconds": 38, "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}, "volumeBackupFailure": true}`)
+			KubernetesParamsFileErr := os.WriteFile("tempdir/kubernetes-params.json", KubernetesParamsContents, 0644)
+			if KubernetesParamsFileErr != nil {
+				Fail(KubernetesParamsFileErr.Error())
 			}
 
 			XIBMTenantID := `--xibm-tenant-id=tenantId`
@@ -1190,9 +1336,14 @@ var _ = Describe("BackupRecoveryV1", func() {
 			AbortInBlackouts := `--abort-in-blackouts=true`
 			PauseInBlackouts := `--pause-in-blackouts=true`
 			IsPaused := `--is-paused=true`
+			PausedNote := `--paused-note=testString`
 			AdvancedConfigs := `--advanced-configs=@tempdir/advanced-configs.json`
+			Db2Params := `--db2-params=@tempdir/db2-params.json`
+			OracleParams := `--oracle-params=@tempdir/oracle-params.json`
+			SapHanaParams := `--sap-hana-params=@tempdir/sap-hana-params.json`
 			PhysicalParams := `--physical-params=@tempdir/physical-params.json`
 			MssqlParams := `--mssql-params=@tempdir/mssql-params.json`
+			KubernetesParams := `--kubernetes-params=@tempdir/kubernetes-params.json`
 
 			argsWithFiles := []string{
 				XIBMTenantID,
@@ -1210,9 +1361,14 @@ var _ = Describe("BackupRecoveryV1", func() {
 				AbortInBlackouts,
 				PauseInBlackouts,
 				IsPaused,
+				PausedNote,
 				AdvancedConfigs,
+				Db2Params,
+				OracleParams,
+				SapHanaParams,
 				PhysicalParams,
 				MssqlParams,
+				KubernetesParams,
 			}
 			command.SetArgs(argsWithFiles)
 
@@ -1235,7 +1391,7 @@ var _ = Describe("BackupRecoveryV1", func() {
 	Describe("GetProtectionGroupByID", func() {
 		// put together mock arguments
 		ID := `--id=testString`
-		XIBMTenantID := `--xibm-tenant-id=tenantID`
+		XIBMTenantID := `--xibm-tenant-id=tenantId`
 		RequestInitiatorType := `--request-initiator-type=UIUser`
 		IncludeLastRunInfo := `--include-last-run-info=true`
 		PruneExcludedSourceIds := `--prune-excluded-source-ids=true`
@@ -1291,9 +1447,14 @@ var _ = Describe("BackupRecoveryV1", func() {
 		AbortInBlackouts := `--abort-in-blackouts=true`
 		PauseInBlackouts := `--pause-in-blackouts=true`
 		IsPaused := `--is-paused=true`
+		PausedNote := `--paused-note=testString`
 		AdvancedConfigs := `--advanced-configs=[{"key": "configKey", "value": "configValue"}]`
-		PhysicalParams := `--physical-params={"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}`
-		MssqlParams := `--mssql-params={"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}`
+		Db2Params := `--db2-params={"backupJobArguments": [{"key": "configKey", "value": "configValue"}], "concurrency": 8, "excludeObjectIds": [26,27], "mounts": 1, "objects": [{"id": 26, "name": "testString"}], "sourceId": 26}`
+		OracleParams := `--oracle-params={"fullAutoKillTimeoutSecs": 26, "incrAutoKillTimeoutSecs": 26, "logAutoKillTimeoutSecs": 26, "nfsProtocol": "kNoProtocol", "objects": [{"dbParams": [{"databaseId": 26, "dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "testString", "password": "testString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "testString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "testString", "viewFsPath": "testString", "vipList": ["testString","anotherTestString"], "vlanInfoList": [{"gateway": "testString", "id": 38, "ipList": ["testString","anotherTestString"], "subnetIp": "testString"}]}}], "databaseUniqueName": "testString", "databaseUuid": "testString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}]}], "sourceId": 26}], "persistMountpoints": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}}`
+		SapHanaParams := `--sap-hana-params={"concurrency": 8, "delta": "testString", "excludeObjectIds": [26,27], "objects": [{"id": 26, "name": "testString"}], "sourceId": 26}`
+		PhysicalParams := `--physical-params={"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}`
+		MssqlParams := `--mssql-params={"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}`
+		KubernetesParams := `--kubernetes-params={"clusterScopedResourceInclusionPolicy": "kIncludeAll", "enableIndexing": true, "excludeLabelIds": [26,27,26,27],[26,27, 26,27], "excludeObjectIds": [26,27], "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "labelIds": [26,27,26,27],[26,27, 26,27], "leverageCSISnapshot": true, "nonSnapshotBackup": true, "objects": [{"backupOnlyPvc": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "excludePvcs": [{}], "excludedResources": ["testString","anotherTestString"], "failBackupOnHookFailure": true, "id": 26, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includePvcs": [{}], "includedResources": ["testString","anotherTestString"], "quiesceGroups": [{"quiesceMode": "kQuiesceTogether", "quiesceRules": [{"podSelectorLabels": [{}], "postSnapshotHooks": [{"commands": ["testString","anotherTestString"], "container": "testString", "failOnError": true, "timeout": 26}], "preSnapshotHooks": [{"commands": ["testString","anotherTestString"], "container": "testString", "failOnError": true, "timeout": 26}]}]}]}], "snapshotTimeoutSeconds": 38, "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}, "volumeBackupFailure": true}`
 
 		args := []string{
 			ID,
@@ -1312,9 +1473,14 @@ var _ = Describe("BackupRecoveryV1", func() {
 			AbortInBlackouts,
 			PauseInBlackouts,
 			IsPaused,
+			PausedNote,
 			AdvancedConfigs,
+			Db2Params,
+			OracleParams,
+			SapHanaParams,
 			PhysicalParams,
 			MssqlParams,
+			KubernetesParams,
 		}
 
 		It("Puts together UpdateProtectionGroup options model", func() {
@@ -1355,15 +1521,35 @@ var _ = Describe("BackupRecoveryV1", func() {
 			if AdvancedConfigsFileErr != nil {
 				Fail(AdvancedConfigsFileErr.Error())
 			}
-			PhysicalParamsContents := []byte(`{"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}`)
+			Db2ParamsContents := []byte(`{"backupJobArguments": [{"key": "configKey", "value": "configValue"}], "concurrency": 8, "excludeObjectIds": [26,27], "mounts": 1, "objects": [{"id": 26, "name": "testString"}], "sourceId": 26}`)
+			Db2ParamsFileErr := os.WriteFile("tempdir/db2-params.json", Db2ParamsContents, 0644)
+			if Db2ParamsFileErr != nil {
+				Fail(Db2ParamsFileErr.Error())
+			}
+			OracleParamsContents := []byte(`{"fullAutoKillTimeoutSecs": 26, "incrAutoKillTimeoutSecs": 26, "logAutoKillTimeoutSecs": 26, "nfsProtocol": "kNoProtocol", "objects": [{"dbParams": [{"databaseId": 26, "dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "testString", "password": "testString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "testString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "testString", "viewFsPath": "testString", "vipList": ["testString","anotherTestString"], "vlanInfoList": [{"gateway": "testString", "id": 38, "ipList": ["testString","anotherTestString"], "subnetIp": "testString"}]}}], "databaseUniqueName": "testString", "databaseUuid": "testString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}]}], "sourceId": 26}], "persistMountpoints": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}}`)
+			OracleParamsFileErr := os.WriteFile("tempdir/oracle-params.json", OracleParamsContents, 0644)
+			if OracleParamsFileErr != nil {
+				Fail(OracleParamsFileErr.Error())
+			}
+			SapHanaParamsContents := []byte(`{"concurrency": 8, "delta": "testString", "excludeObjectIds": [26,27], "objects": [{"id": 26, "name": "testString"}], "sourceId": 26}`)
+			SapHanaParamsFileErr := os.WriteFile("tempdir/sap-hana-params.json", SapHanaParamsContents, 0644)
+			if SapHanaParamsFileErr != nil {
+				Fail(SapHanaParamsFileErr.Error())
+			}
+			PhysicalParamsContents := []byte(`{"protectionType": "kFile", "volumeProtectionTypeParams": {"objects": [{"id": 3, "volumeGuids": ["volumeGuid1"], "enableSystemBackup": true, "excludedVssWriters": ["writerName1","writerName2"]}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "quiesce": true, "continueOnQuiesceFailure": true, "incrementalBackupAfterRestart": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "excludedVssWriters": ["writerName1","writerName2"], "cobmrBackup": true}, "fileProtectionTypeParams": {"excludedVssWriters": ["writerName1","writerName2"], "objects": [{"excludedVssWriters": ["writerName1","writerName2"], "id": 2, "filePaths": [{"includedPath": "~/dir1/", "excludedPaths": ["~/dir2"], "skipNestedVolumes": true}], "usesPathLevelSkipNestedVolumeSetting": true, "nestedVolumeTypesToSkip": ["volume1"], "followNasSymlinkTarget": true, "metadataFilePath": "~/dir3"}], "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "performSourceSideDeduplication": true, "performBrickBasedDeduplication": true, "taskTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "quiesce": true, "continueOnQuiesceFailure": true, "cobmrBackup": true, "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "dedupExclusionSourceIds": [26,27], "globalExcludePaths": ["~/dir1"], "globalExcludeFS": ["~/dir2"], "ignorableErrors": ["kEOF","kNonExistent"], "allowParallelRuns": true}}`)
 			PhysicalParamsFileErr := os.WriteFile("tempdir/physical-params.json", PhysicalParamsContents, 0644)
 			if PhysicalParamsFileErr != nil {
 				Fail(PhysicalParamsFileErr.Error())
 			}
-			MssqlParamsContents := []byte(`{"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "~/script1", "params": "param1", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "~/script2", "params": "param2", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}`)
+			MssqlParamsContents := []byte(`{"fileProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"disableSourceSideDeduplication": true, "hostId": 26}], "objects": [{"id": 6}], "performSourceSideDeduplication": true}, "nativeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "numStreams": 38, "objects": [{"id": 6}], "withClause": "withClause"}, "protectionType": "kFile", "volumeProtectionTypeParams": {"aagBackupPreferenceType": "kPrimaryReplicaOnly", "advancedSettings": {"clonedDbBackupStatus": "kError", "dbBackupIfNotOnlineStatus": "kError", "missingDbBackupStatus": "kError", "offlineRestoringDbBackupStatus": "kError", "readOnlyDbBackupStatus": "kError", "reportAllNonAutoprotectDbErrors": "kError"}, "backupSystemDbs": true, "excludeFilters": [{"filterString": "filterString", "isRegularExpression": false}], "fullBackupsCopyOnly": true, "logBackupNumStreams": 38, "logBackupWithClause": "backupWithClause", "prePostScript": {"preScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true, "continueOnError": true}, "postScript": {"path": "testString", "params": "testString", "timeoutSecs": 1, "isActive": true}}, "useAagPreferencesFromServer": true, "userDbBackupPreferenceType": "kBackupAllDatabases", "additionalHostParams": [{"enableSystemBackup": true, "hostId": 8, "volumeGuids": ["volumeGuid1"]}], "backupDbVolumesOnly": true, "incrementalBackupAfterRestart": true, "indexingPolicy": {"enableIndexing": true, "includePaths": ["~/dir1"], "excludePaths": ["~/dir2"]}, "objects": [{"id": 6}]}}`)
 			MssqlParamsFileErr := os.WriteFile("tempdir/mssql-params.json", MssqlParamsContents, 0644)
 			if MssqlParamsFileErr != nil {
 				Fail(MssqlParamsFileErr.Error())
+			}
+			KubernetesParamsContents := []byte(`{"clusterScopedResourceInclusionPolicy": "kIncludeAll", "enableIndexing": true, "excludeLabelIds": [26,27,26,27],[26,27, 26,27], "excludeObjectIds": [26,27], "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "labelIds": [26,27,26,27],[26,27, 26,27], "leverageCSISnapshot": true, "nonSnapshotBackup": true, "objects": [{"backupOnlyPvc": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "excludePvcs": [{}], "excludedResources": ["testString","anotherTestString"], "failBackupOnHookFailure": true, "id": 26, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includePvcs": [{}], "includedResources": ["testString","anotherTestString"], "quiesceGroups": [{"quiesceMode": "kQuiesceTogether", "quiesceRules": [{"podSelectorLabels": [{}], "postSnapshotHooks": [{"commands": ["testString","anotherTestString"], "container": "testString", "failOnError": true, "timeout": 26}], "preSnapshotHooks": [{"commands": ["testString","anotherTestString"], "container": "testString", "failOnError": true, "timeout": 26}]}]}]}], "snapshotTimeoutSeconds": 38, "vlanParams": {"disableVlan": true, "interfaceName": "testString", "vlanId": 38}, "volumeBackupFailure": true}`)
+			KubernetesParamsFileErr := os.WriteFile("tempdir/kubernetes-params.json", KubernetesParamsContents, 0644)
+			if KubernetesParamsFileErr != nil {
+				Fail(KubernetesParamsFileErr.Error())
 			}
 
 			ID := `--id=testString`
@@ -1382,9 +1568,14 @@ var _ = Describe("BackupRecoveryV1", func() {
 			AbortInBlackouts := `--abort-in-blackouts=true`
 			PauseInBlackouts := `--pause-in-blackouts=true`
 			IsPaused := `--is-paused=true`
+			PausedNote := `--paused-note=testString`
 			AdvancedConfigs := `--advanced-configs=@tempdir/advanced-configs.json`
+			Db2Params := `--db2-params=@tempdir/db2-params.json`
+			OracleParams := `--oracle-params=@tempdir/oracle-params.json`
+			SapHanaParams := `--sap-hana-params=@tempdir/sap-hana-params.json`
 			PhysicalParams := `--physical-params=@tempdir/physical-params.json`
 			MssqlParams := `--mssql-params=@tempdir/mssql-params.json`
+			KubernetesParams := `--kubernetes-params=@tempdir/kubernetes-params.json`
 
 			argsWithFiles := []string{
 				ID,
@@ -1403,9 +1594,14 @@ var _ = Describe("BackupRecoveryV1", func() {
 				AbortInBlackouts,
 				PauseInBlackouts,
 				IsPaused,
+				PausedNote,
 				AdvancedConfigs,
+				Db2Params,
+				OracleParams,
+				SapHanaParams,
 				PhysicalParams,
 				MssqlParams,
+				KubernetesParams,
 			}
 			command.SetArgs(argsWithFiles)
 
@@ -1668,6 +1864,49 @@ var _ = Describe("BackupRecoveryV1", func() {
 		})
 	})
 
+	Describe("GetProtectionGroupRun", func() {
+		// put together mock arguments
+		ID := `--id=testString`
+		RunID := `--run-id=testString`
+		RequestInitiatorType := `--request-initiator-type=UIUser`
+		TenantIds := `--tenant-ids=testString,anotherTestString`
+		IncludeTenants := `--include-tenants=true`
+		IncludeObjectDetails := `--include-object-details=true`
+		UseCachedData := `--use-cached-data=true`
+
+		args := []string{
+			ID,
+			RunID,
+			RequestInitiatorType,
+			TenantIds,
+			IncludeTenants,
+			IncludeObjectDetails,
+			UseCachedData,
+		}
+
+		It("Puts together GetProtectionGroupRun options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetProtectionGroupRunCommandRunner(positiveFakeUtils, GetProtectionGroupRunMockSender{})
+			command := backuprecoveryv1.GetGetProtectionGroupRunCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for GetProtectionGroupRun", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetProtectionGroupRunCommandRunner(negativeFakeUtils, GetProtectionGroupRunErrorSender{})
+			command := backuprecoveryv1.GetGetProtectionGroupRunCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
 	Describe("PerformActionOnProtectionGroupRun", func() {
 		// put together mock arguments
 		ID := `--id=runId`
@@ -1753,6 +1992,61 @@ var _ = Describe("BackupRecoveryV1", func() {
 		})
 	})
 
+	Describe("GetProtectionRunProgress", func() {
+		// put together mock arguments
+		RunID := `--run-id=testString`
+		Objects := `--objects=26,27`
+		TenantIds := `--tenant-ids=testString,anotherTestString`
+		IncludeTenants := `--include-tenants=true`
+		IncludeFinishedTasks := `--include-finished-tasks=true`
+		StartTimeUsecs := `--start-time-usecs=26`
+		EndTimeUsecs := `--end-time-usecs=26`
+		MaxTasksNum := `--max-tasks-num=38`
+		ExcludeObjectDetails := `--exclude-object-details=true`
+		IncludeEventLogs := `--include-event-logs=true`
+		MaxLogLevel := `--max-log-level=38`
+		RunTaskPath := `--run-task-path=testString`
+		ObjectTaskPaths := `--object-task-paths=testString,anotherTestString`
+
+		args := []string{
+			RunID,
+			Objects,
+			TenantIds,
+			IncludeTenants,
+			IncludeFinishedTasks,
+			StartTimeUsecs,
+			EndTimeUsecs,
+			MaxTasksNum,
+			ExcludeObjectDetails,
+			IncludeEventLogs,
+			MaxLogLevel,
+			RunTaskPath,
+			ObjectTaskPaths,
+		}
+
+		It("Puts together GetProtectionRunProgress options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetProtectionRunProgressCommandRunner(positiveFakeUtils, GetProtectionRunProgressMockSender{})
+			command := backuprecoveryv1.GetGetProtectionRunProgressCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for GetProtectionRunProgress", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetProtectionRunProgressCommandRunner(negativeFakeUtils, GetProtectionRunProgressErrorSender{})
+			command := backuprecoveryv1.GetGetProtectionRunProgressCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
 	Describe("GetRecoveries", func() {
 		// put together mock arguments
 		XIBMTenantID := `--xibm-tenant-id=tenantId`
@@ -1762,7 +2056,7 @@ var _ = Describe("BackupRecoveryV1", func() {
 		EndTimeUsecs := `--end-time-usecs=26`
 		SnapshotTargetType := `--snapshot-target-type=Local,Archival,RpaasArchival,StorageArraySnapshot,Remote`
 		ArchivalTargetType := `--archival-target-type=Tape,Cloud,Nas`
-		SnapshotEnvironments := `--snapshot-environments=kPhysical,kSQL`
+		SnapshotEnvironments := `--snapshot-environments=kPhysical,kSQL,kKubernetes,kOracle,kSAPHANA,kDB2`
 		Status := `--status=Accepted,Running,Canceled,Canceling,Failed,Missed,Succeeded,SucceededWithWarning,OnHold,Finalizing,Skipped,LegalHold`
 		RecoveryActions := `--recovery-actions=RecoverVMs,RecoverFiles,InstantVolumeMount,RecoverVmDisks,RecoverVApps,RecoverVAppTemplates,UptierSnapshot,RecoverRDS,RecoverAurora,RecoverS3Buckets,RecoverRDSPostgres,RecoverAzureSQL,RecoverApps,CloneApps,RecoverNasVolume,RecoverPhysicalVolumes,RecoverSystem,RecoverExchangeDbs,CloneAppView,RecoverSanVolumes,RecoverSanGroup,RecoverMailbox,RecoverOneDrive,RecoverSharePoint,RecoverPublicFolders,RecoverMsGroup,RecoverMsTeam,ConvertToPst,DownloadChats,RecoverMailboxCSM,RecoverOneDriveCSM,RecoverSharePointCSM,RecoverNamespaces,RecoverObjects,RecoverSfdcObjects,RecoverSfdcOrg,RecoverSfdcRecords,DownloadFilesAndFolders,CloneVMs,CloneView,CloneRefreshApp,CloneVMsToView,ConvertAndDeployVMs,DeployVMs`
 
@@ -1807,7 +2101,11 @@ var _ = Describe("BackupRecoveryV1", func() {
 		XIBMTenantID := `--xibm-tenant-id=tenantId`
 		Name := `--name=create-recovery`
 		SnapshotEnvironment := `--snapshot-environment=kPhysical`
+		Db2Params := `--db2-params={"recoverDB2Params": {"concurrency": 1, "mounts": 1, "recoverToNewSource": true, "recoveryJobArguments": [{"key": "testString", "value": "testString"}], "recoveryTargetConfig": {"source": {"id": 26}}, "rollforwardDatabase": true, "snapshots": [{"snapshotId": "testString", "pointInTimeUsecs": 26, "protectionGroupId": "testString", "protectionGroupName": "testString", "recoverFromStandby": true, "objects": [{"objectId": 26, "objectName": "testString", "overwrite": true, "renameTo": "testString"}]}]}, "recoveryAction": "RecoverObjects"}`
+		OracleParams := `--oracle-params={"objects": [{"snapshotId": "testString", "pointInTimeUsecs": 26, "protectionGroupId": "testString", "protectionGroupName": "testString", "recoverFromStandby": true}], "recoverAppParams": {"oracleTargetParams": {"newSourceConfig": {"host": {"id": 26}, "recoverDatabaseParams": {"dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "testString", "password": "testString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "testString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "testString", "viewFsPath": "testString", "vipList": ["testString","anotherTestString"], "vlanInfoList": [{"gateway": "testString", "id": 38, "ipList": ["testString","anotherTestString"], "subnetIp": "testString"}]}}], "databaseUniqueName": "testString", "databaseUuid": "testString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}], "granularRestoreInfo": {"granularityType": "kPDB", "pdbRestoreParams": {"dropDuplicatePDB": true, "includeInRestore": true, "pdbObjects": [{"dbId": "testString", "dbName": "testString"}], "renamePdbMap": [{"key": "testString", "value": "testString"}], "restoreToExistingCdb": true, "sourceCdbKeystorePassword": "testString", "targetCdbKeystorePassword": "testString"}}, "nfsProtocol": "kNoProtocol", "oracleArchiveLogInfo": {"archiveLogRestoreDest": "testString", "rangeInfoVec": [{"endOfRange": 26, "incarnationId": 26, "protectionGroupId": "testString", "resetLogId": 26, "startOfRange": 26, "threadId": 26}], "rangeType": "Time"}, "oracleRecoveryValidationInfo": {"createDummyInstance": true}, "recoveryMode": true, "restoreSpfileOrPfileInfo": {"fileLocation": "testString", "shouldRestoreSpfileOrPfile": true}, "restoreTimeUsecs": 26, "shellEvironmentVars": [{"key": "testString", "value": "testString"}], "useScnForRestore": true}, "recoverViewParams": {"dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "testString", "password": "testString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "testString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "testString", "viewFsPath": "testString", "vipList": ["testString","anotherTestString"], "vlanInfoList": [{"gateway": "testString", "id": 38, "ipList": ["testString","anotherTestString"], "subnetIp": "testString"}]}}], "databaseUniqueName": "testString", "databaseUuid": "testString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}], "granularRestoreInfo": {"granularityType": "kPDB", "pdbRestoreParams": {"dropDuplicatePDB": true, "includeInRestore": true, "pdbObjects": [{"dbId": "testString", "dbName": "testString"}], "renamePdbMap": [{"key": "testString", "value": "testString"}], "restoreToExistingCdb": true, "sourceCdbKeystorePassword": "testString", "targetCdbKeystorePassword": "testString"}}, "nfsProtocol": "kNoProtocol", "oracleArchiveLogInfo": {"archiveLogRestoreDest": "testString", "rangeInfoVec": [{"endOfRange": 26, "incarnationId": 26, "protectionGroupId": "testString", "resetLogId": 26, "startOfRange": 26, "threadId": 26}], "rangeType": "Time"}, "oracleRecoveryValidationInfo": {"createDummyInstance": true}, "recoveryMode": true, "restoreSpfileOrPfileInfo": {"fileLocation": "testString", "shouldRestoreSpfileOrPfile": true}, "restoreTimeUsecs": 26, "shellEvironmentVars": [{"key": "testString", "value": "testString"}], "useScnForRestore": true}, "recoveryTarget": "RecoverDatabase"}, "originalSourceConfig": {"dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "testString", "password": "testString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "testString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "testString", "viewFsPath": "testString", "vipList": ["testString","anotherTestString"], "vlanInfoList": [{"gateway": "testString", "id": 38, "ipList": ["testString","anotherTestString"], "subnetIp": "testString"}]}}], "databaseUniqueName": "testString", "databaseUuid": "testString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}], "granularRestoreInfo": {"granularityType": "kPDB", "pdbRestoreParams": {"dropDuplicatePDB": true, "includeInRestore": true, "pdbObjects": [{"dbId": "testString", "dbName": "testString"}], "renamePdbMap": [{"key": "testString", "value": "testString"}], "restoreToExistingCdb": true, "sourceCdbKeystorePassword": "testString", "targetCdbKeystorePassword": "testString"}}, "nfsProtocol": "kNoProtocol", "oracleArchiveLogInfo": {"archiveLogRestoreDest": "testString", "rangeInfoVec": [{"endOfRange": 26, "incarnationId": 26, "protectionGroupId": "testString", "resetLogId": 26, "startOfRange": 26, "threadId": 26}], "rangeType": "Time"}, "oracleRecoveryValidationInfo": {"createDummyInstance": true}, "recoveryMode": true, "restoreSpfileOrPfileInfo": {"fileLocation": "testString", "shouldRestoreSpfileOrPfile": true}, "restoreTimeUsecs": 26, "shellEvironmentVars": [{"key": "testString", "value": "testString"}], "useScnForRestore": true}, "recoverToNewSource": true}, "targetEnvironment": "kOracle", "vlanConfig": {"id": 38, "disableVlan": true}}, "recoveryAction": "RecoverApps"}`
+		SapHanaParams := `--sap-hana-params={"recoverSapHanaParams": {"concurrency": 1, "recoverTo": 26, "snapshots": [{"snapshotId": "testString", "pointInTimeUsecs": 26, "protectionGroupId": "testString", "protectionGroupName": "testString", "recoverFromStandby": true, "objects": [{"objectId": 26, "objectName": "testString", "overwrite": true, "renameTo": "testString"}]}], "startDatabase": true}, "recoveryAction": "RecoverObjects"}`
 		PhysicalParams := `--physical-params={"objects": [{"snapshotId": "snapshotID", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupID", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true}], "recoveryAction": "RecoverPhysicalVolumes", "recoverVolumeParams": {"targetEnvironment": "kPhysical", "physicalTargetParams": {"mountTarget": {"id": 26}, "volumeMapping": [{"sourceVolumeGuid": "sourceVolumeGuid", "destinationVolumeGuid": "destinationVolumeGuid"}], "forceUnmountVolume": true, "vlanConfig": {"id": 38, "disableVlan": true}}}, "mountVolumeParams": {"targetEnvironment": "kPhysical", "physicalTargetParams": {"mountToOriginalTarget": true, "originalTargetConfig": {"serverCredentials": {"username": "Username", "password": "Password"}}, "newTargetConfig": {"mountTarget": {"id": 26}, "serverCredentials": {"username": "Username", "password": "Password"}}, "readOnlyMount": true, "volumeNames": ["volume1"], "vlanConfig": {"id": 38, "disableVlan": true}}}, "recoverFileAndFolderParams": {"filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "targetEnvironment": "kPhysical", "physicalTargetParams": {"recoverTarget": {"id": 26}, "restoreToOriginalPaths": true, "overwriteExisting": true, "alternateRestoreDirectory": "~/dirAlt", "preserveAttributes": true, "preserveTimestamps": true, "preserveAcls": true, "continueOnError": true, "saveSuccessFiles": true, "vlanConfig": {"id": 38, "disableVlan": true}, "restoreEntityType": "kRegular"}}, "downloadFileAndFolderParams": {"expiryTimeUsecs": 26, "filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "downloadFilePath": "~/downloadFile"}, "systemRecoveryParams": {"fullNasPath": "~/nas"}}`
+		KubernetesParams := `--kubernetes-params={"downloadFileAndFolderParams": {"expiryTimeUsecs": 26, "filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "downloadFilePath": "testString"}, "objects": [{"snapshotId": "snapshotID", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupID", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true}], "recoverFileAndFolderParams": {"filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "kubernetesTargetParams": {"continueOnError": true, "newTargetConfig": {"absolutePath": "testString", "targetNamespace": {"id": 26}, "targetPvc": {"id": 26}, "targetSource": {"id": 26}}, "originalTargetConfig": {"alternatePath": "testString", "recoverToOriginalPath": true}, "overwriteExisting": true, "preserveAttributes": true, "recoverToOriginalTarget": true, "vlanConfig": {"id": 38, "disableVlan": true}}, "targetEnvironment": "kKubernetes"}, "recoverNamespaceParams": {"kubernetesTargetParams": {"excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "excludedPvcs": [{}], "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "objects": [{"snapshotId": "testString", "pointInTimeUsecs": 26, "protectionGroupId": "testString", "protectionGroupName": "testString", "recoverFromStandby": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "recoverPvcsOnly": true, "restoreHooks": [{"labelSelector": [{}], "name": "testString", "postHookErrorPolicy": "kFail", "postRecoveryHooks": [{"command": "testString", "commandTimeoutSecs": 38, "containerName": "testString", "waitForReady": true, "waitTimeoutSecs": 38}], "preRecoveryHookTimeoutSecs": 38, "preRecoveryHooks": [{"command": "testString", "containerImage": "testString", "containerName": "testString", "volumeMounts": [{"mountPath": "testString", "name": "testString"}]}]}], "storageClass": {"storageClassMapping": [{}], "useStorageClassMapping": true}, "unbindPvcs": true}], "recoverClusterScopedResources": {"excludedClusterScopedResources": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includedClusterScopedResources": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "snapshotId": "testString"}, "recoverProtectionGroupRunsParams": [{"archivalTargetId": 26, "protectionGroupId": "testString", "protectionGroupInstanceId": 26, "protectionGroupRunId": "testString"}], "recoverPvcsOnly": true, "recoveryRegionMigrationParams": {"currentValue": "testString", "newValue": "testString"}, "recoveryTargetConfig": {"newSourceConfig": {"source": {"id": 26}}, "recoverToNewSource": true}, "recoveryZoneMigrationParams": [{"currentValue": "testString", "newValue": "testString"}], "renameRecoveredNamespacesParams": {"prefix": "testString", "suffix": "testString"}, "skipClusterCompatibilityCheck": true, "storageClass": {"storageClassMapping": [{}], "useStorageClassMapping": true}}, "targetEnvironment": "kKubernetes", "vlanConfig": {"id": 38, "disableVlan": true}}, "recoveryAction": "RecoverNamespaces"}`
 		MssqlParams := `--mssql-params={"recoverAppParams": [{"snapshotId": "snapshotId", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupId", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true, "aagInfo": {"name": "aagInfoName", "objectId": 26}, "hostInfo": {"id": "hostInfoId", "name": "hostInfoName", "environment": "kPhysical"}, "isEncrypted": true, "sqlTargetParams": {"newSourceConfig": {"keepCdc": true, "multiStageRestoreOptions": {"enableAutoSync": true, "enableMultiStageRestore": true}, "nativeLogRecoveryWithClause": "LogRecoveryWithClause", "nativeRecoveryWithClause": "RecoveryWithClause", "overwritingPolicy": "FailIfExists", "replayEntireLastLog": true, "restoreTimeUsecs": 26, "secondaryDataFilesDirList": [{"directory": "~/dir1", "filenamePattern": ".sql"}], "withNoRecovery": true, "dataFileDirectoryLocation": "~/dir1", "databaseName": "recovery-database-sql", "host": {"id": 26}, "instanceName": "database-instance-1", "logFileDirectoryLocation": "~/dir2"}, "originalSourceConfig": {"keepCdc": true, "multiStageRestoreOptions": {"enableAutoSync": true, "enableMultiStageRestore": true}, "nativeLogRecoveryWithClause": "LogRecoveryWithClause", "nativeRecoveryWithClause": "RecoveryWithClause", "overwritingPolicy": "FailIfExists", "replayEntireLastLog": true, "restoreTimeUsecs": 26, "secondaryDataFilesDirList": [{"directory": "~/dir1", "filenamePattern": ".sql"}], "withNoRecovery": true, "captureTailLogs": true, "dataFileDirectoryLocation": "~/dir1", "logFileDirectoryLocation": "~/dir2", "newDatabaseName": "recovery-database-sql-new"}, "recoverToNewSource": true}, "targetEnvironment": "kSQL"}], "recoveryAction": "RecoverApps", "vlanConfig": {"id": 38, "disableVlan": true}}`
 		RequestInitiatorType := `--request-initiator-type=UIUser`
 
@@ -1815,7 +2113,11 @@ var _ = Describe("BackupRecoveryV1", func() {
 			XIBMTenantID,
 			Name,
 			SnapshotEnvironment,
+			Db2Params,
+			OracleParams,
+			SapHanaParams,
 			PhysicalParams,
+			KubernetesParams,
 			MssqlParams,
 			RequestInitiatorType,
 		}
@@ -1838,10 +2140,30 @@ var _ = Describe("BackupRecoveryV1", func() {
 
 			// Set up files for all arguments that support reading a JSON string from a file.
 			defer GinkgoRecover()
+			Db2ParamsContents := []byte(`{"recoverDB2Params": {"concurrency": 1, "mounts": 1, "recoverToNewSource": true, "recoveryJobArguments": [{"key": "testString", "value": "testString"}], "recoveryTargetConfig": {"source": {"id": 26}}, "rollforwardDatabase": true, "snapshots": [{"snapshotId": "testString", "pointInTimeUsecs": 26, "protectionGroupId": "testString", "protectionGroupName": "testString", "recoverFromStandby": true, "objects": [{"objectId": 26, "objectName": "testString", "overwrite": true, "renameTo": "testString"}]}]}, "recoveryAction": "RecoverObjects"}`)
+			Db2ParamsFileErr := os.WriteFile("tempdir/db2-params.json", Db2ParamsContents, 0644)
+			if Db2ParamsFileErr != nil {
+				Fail(Db2ParamsFileErr.Error())
+			}
+			OracleParamsContents := []byte(`{"objects": [{"snapshotId": "testString", "pointInTimeUsecs": 26, "protectionGroupId": "testString", "protectionGroupName": "testString", "recoverFromStandby": true}], "recoverAppParams": {"oracleTargetParams": {"newSourceConfig": {"host": {"id": 26}, "recoverDatabaseParams": {"dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "testString", "password": "testString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "testString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "testString", "viewFsPath": "testString", "vipList": ["testString","anotherTestString"], "vlanInfoList": [{"gateway": "testString", "id": 38, "ipList": ["testString","anotherTestString"], "subnetIp": "testString"}]}}], "databaseUniqueName": "testString", "databaseUuid": "testString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}], "granularRestoreInfo": {"granularityType": "kPDB", "pdbRestoreParams": {"dropDuplicatePDB": true, "includeInRestore": true, "pdbObjects": [{"dbId": "testString", "dbName": "testString"}], "renamePdbMap": [{"key": "testString", "value": "testString"}], "restoreToExistingCdb": true, "sourceCdbKeystorePassword": "testString", "targetCdbKeystorePassword": "testString"}}, "nfsProtocol": "kNoProtocol", "oracleArchiveLogInfo": {"archiveLogRestoreDest": "testString", "rangeInfoVec": [{"endOfRange": 26, "incarnationId": 26, "protectionGroupId": "testString", "resetLogId": 26, "startOfRange": 26, "threadId": 26}], "rangeType": "Time"}, "oracleRecoveryValidationInfo": {"createDummyInstance": true}, "recoveryMode": true, "restoreSpfileOrPfileInfo": {"fileLocation": "testString", "shouldRestoreSpfileOrPfile": true}, "restoreTimeUsecs": 26, "shellEvironmentVars": [{"key": "testString", "value": "testString"}], "useScnForRestore": true}, "recoverViewParams": {"dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "testString", "password": "testString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "testString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "testString", "viewFsPath": "testString", "vipList": ["testString","anotherTestString"], "vlanInfoList": [{"gateway": "testString", "id": 38, "ipList": ["testString","anotherTestString"], "subnetIp": "testString"}]}}], "databaseUniqueName": "testString", "databaseUuid": "testString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}], "granularRestoreInfo": {"granularityType": "kPDB", "pdbRestoreParams": {"dropDuplicatePDB": true, "includeInRestore": true, "pdbObjects": [{"dbId": "testString", "dbName": "testString"}], "renamePdbMap": [{"key": "testString", "value": "testString"}], "restoreToExistingCdb": true, "sourceCdbKeystorePassword": "testString", "targetCdbKeystorePassword": "testString"}}, "nfsProtocol": "kNoProtocol", "oracleArchiveLogInfo": {"archiveLogRestoreDest": "testString", "rangeInfoVec": [{"endOfRange": 26, "incarnationId": 26, "protectionGroupId": "testString", "resetLogId": 26, "startOfRange": 26, "threadId": 26}], "rangeType": "Time"}, "oracleRecoveryValidationInfo": {"createDummyInstance": true}, "recoveryMode": true, "restoreSpfileOrPfileInfo": {"fileLocation": "testString", "shouldRestoreSpfileOrPfile": true}, "restoreTimeUsecs": 26, "shellEvironmentVars": [{"key": "testString", "value": "testString"}], "useScnForRestore": true}, "recoveryTarget": "RecoverDatabase"}, "originalSourceConfig": {"dbChannels": [{"archiveLogRetentionDays": 38, "archiveLogRetentionHours": 38, "credentials": {"username": "testString", "password": "testString"}, "databaseNodeList": [{"channelCount": 38, "hostId": "testString", "port": 26, "sbtHostParams": {"sbtLibraryPath": "testString", "viewFsPath": "testString", "vipList": ["testString","anotherTestString"], "vlanInfoList": [{"gateway": "testString", "id": 38, "ipList": ["testString","anotherTestString"], "subnetIp": "testString"}]}}], "databaseUniqueName": "testString", "databaseUuid": "testString", "defaultChannelCount": 38, "dgRoleBasedBackup": {"allowBackupArchivelogOnAnyRole": false, "backupOnDgRole": "kPrimary"}, "enableDgPrimaryBackup": true, "maxHostCount": 38, "rmanBackupType": "kImageCopy"}], "granularRestoreInfo": {"granularityType": "kPDB", "pdbRestoreParams": {"dropDuplicatePDB": true, "includeInRestore": true, "pdbObjects": [{"dbId": "testString", "dbName": "testString"}], "renamePdbMap": [{"key": "testString", "value": "testString"}], "restoreToExistingCdb": true, "sourceCdbKeystorePassword": "testString", "targetCdbKeystorePassword": "testString"}}, "nfsProtocol": "kNoProtocol", "oracleArchiveLogInfo": {"archiveLogRestoreDest": "testString", "rangeInfoVec": [{"endOfRange": 26, "incarnationId": 26, "protectionGroupId": "testString", "resetLogId": 26, "startOfRange": 26, "threadId": 26}], "rangeType": "Time"}, "oracleRecoveryValidationInfo": {"createDummyInstance": true}, "recoveryMode": true, "restoreSpfileOrPfileInfo": {"fileLocation": "testString", "shouldRestoreSpfileOrPfile": true}, "restoreTimeUsecs": 26, "shellEvironmentVars": [{"key": "testString", "value": "testString"}], "useScnForRestore": true}, "recoverToNewSource": true}, "targetEnvironment": "kOracle", "vlanConfig": {"id": 38, "disableVlan": true}}, "recoveryAction": "RecoverApps"}`)
+			OracleParamsFileErr := os.WriteFile("tempdir/oracle-params.json", OracleParamsContents, 0644)
+			if OracleParamsFileErr != nil {
+				Fail(OracleParamsFileErr.Error())
+			}
+			SapHanaParamsContents := []byte(`{"recoverSapHanaParams": {"concurrency": 1, "recoverTo": 26, "snapshots": [{"snapshotId": "testString", "pointInTimeUsecs": 26, "protectionGroupId": "testString", "protectionGroupName": "testString", "recoverFromStandby": true, "objects": [{"objectId": 26, "objectName": "testString", "overwrite": true, "renameTo": "testString"}]}], "startDatabase": true}, "recoveryAction": "RecoverObjects"}`)
+			SapHanaParamsFileErr := os.WriteFile("tempdir/sap-hana-params.json", SapHanaParamsContents, 0644)
+			if SapHanaParamsFileErr != nil {
+				Fail(SapHanaParamsFileErr.Error())
+			}
 			PhysicalParamsContents := []byte(`{"objects": [{"snapshotId": "snapshotID", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupID", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true}], "recoveryAction": "RecoverPhysicalVolumes", "recoverVolumeParams": {"targetEnvironment": "kPhysical", "physicalTargetParams": {"mountTarget": {"id": 26}, "volumeMapping": [{"sourceVolumeGuid": "sourceVolumeGuid", "destinationVolumeGuid": "destinationVolumeGuid"}], "forceUnmountVolume": true, "vlanConfig": {"id": 38, "disableVlan": true}}}, "mountVolumeParams": {"targetEnvironment": "kPhysical", "physicalTargetParams": {"mountToOriginalTarget": true, "originalTargetConfig": {"serverCredentials": {"username": "Username", "password": "Password"}}, "newTargetConfig": {"mountTarget": {"id": 26}, "serverCredentials": {"username": "Username", "password": "Password"}}, "readOnlyMount": true, "volumeNames": ["volume1"], "vlanConfig": {"id": 38, "disableVlan": true}}}, "recoverFileAndFolderParams": {"filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "targetEnvironment": "kPhysical", "physicalTargetParams": {"recoverTarget": {"id": 26}, "restoreToOriginalPaths": true, "overwriteExisting": true, "alternateRestoreDirectory": "~/dirAlt", "preserveAttributes": true, "preserveTimestamps": true, "preserveAcls": true, "continueOnError": true, "saveSuccessFiles": true, "vlanConfig": {"id": 38, "disableVlan": true}, "restoreEntityType": "kRegular"}}, "downloadFileAndFolderParams": {"expiryTimeUsecs": 26, "filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "downloadFilePath": "~/downloadFile"}, "systemRecoveryParams": {"fullNasPath": "~/nas"}}`)
 			PhysicalParamsFileErr := os.WriteFile("tempdir/physical-params.json", PhysicalParamsContents, 0644)
 			if PhysicalParamsFileErr != nil {
 				Fail(PhysicalParamsFileErr.Error())
+			}
+			KubernetesParamsContents := []byte(`{"downloadFileAndFolderParams": {"expiryTimeUsecs": 26, "filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "downloadFilePath": "testString"}, "objects": [{"snapshotId": "snapshotID", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupID", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true}], "recoverFileAndFolderParams": {"filesAndFolders": [{"absolutePath": "~/folder1", "isDirectory": true, "isViewFileRecovery": true}], "kubernetesTargetParams": {"continueOnError": true, "newTargetConfig": {"absolutePath": "testString", "targetNamespace": {"id": 26}, "targetPvc": {"id": 26}, "targetSource": {"id": 26}}, "originalTargetConfig": {"alternatePath": "testString", "recoverToOriginalPath": true}, "overwriteExisting": true, "preserveAttributes": true, "recoverToOriginalTarget": true, "vlanConfig": {"id": 38, "disableVlan": true}}, "targetEnvironment": "kKubernetes"}, "recoverNamespaceParams": {"kubernetesTargetParams": {"excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "excludedPvcs": [{}], "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "objects": [{"snapshotId": "testString", "pointInTimeUsecs": 26, "protectionGroupId": "testString", "protectionGroupName": "testString", "recoverFromStandby": true, "excludeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includeParams": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "recoverPvcsOnly": true, "restoreHooks": [{"labelSelector": [{}], "name": "testString", "postHookErrorPolicy": "kFail", "postRecoveryHooks": [{"command": "testString", "commandTimeoutSecs": 38, "containerName": "testString", "waitForReady": true, "waitTimeoutSecs": 38}], "preRecoveryHookTimeoutSecs": 38, "preRecoveryHooks": [{"command": "testString", "containerImage": "testString", "containerName": "testString", "volumeMounts": [{"mountPath": "testString", "name": "testString"}]}]}], "storageClass": {"storageClassMapping": [{}], "useStorageClassMapping": true}, "unbindPvcs": true}], "recoverClusterScopedResources": {"excludedClusterScopedResources": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "includedClusterScopedResources": {"labelCombinationMethod": "AND", "labelFilterEntityType": "kPersistentVolumeClaim", "labelVector": [{}], "objects": [26,27], "selectedResources": [{"apiGroup": "testString", "isClusterScoped": true, "kind": "testString", "name": "testString", "resourceList": [{"entityId": 26, "name": "testString"}], "version": "testString"}]}, "snapshotId": "testString"}, "recoverProtectionGroupRunsParams": [{"archivalTargetId": 26, "protectionGroupId": "testString", "protectionGroupInstanceId": 26, "protectionGroupRunId": "testString"}], "recoverPvcsOnly": true, "recoveryRegionMigrationParams": {"currentValue": "testString", "newValue": "testString"}, "recoveryTargetConfig": {"newSourceConfig": {"source": {"id": 26}}, "recoverToNewSource": true}, "recoveryZoneMigrationParams": [{"currentValue": "testString", "newValue": "testString"}], "renameRecoveredNamespacesParams": {"prefix": "testString", "suffix": "testString"}, "skipClusterCompatibilityCheck": true, "storageClass": {"storageClassMapping": [{}], "useStorageClassMapping": true}}, "targetEnvironment": "kKubernetes", "vlanConfig": {"id": 38, "disableVlan": true}}, "recoveryAction": "RecoverNamespaces"}`)
+			KubernetesParamsFileErr := os.WriteFile("tempdir/kubernetes-params.json", KubernetesParamsContents, 0644)
+			if KubernetesParamsFileErr != nil {
+				Fail(KubernetesParamsFileErr.Error())
 			}
 			MssqlParamsContents := []byte(`{"recoverAppParams": [{"snapshotId": "snapshotId", "pointInTimeUsecs": 26, "protectionGroupId": "protectionGroupId", "protectionGroupName": "protectionGroupName", "recoverFromStandby": true, "aagInfo": {"name": "aagInfoName", "objectId": 26}, "hostInfo": {"id": "hostInfoId", "name": "hostInfoName", "environment": "kPhysical"}, "isEncrypted": true, "sqlTargetParams": {"newSourceConfig": {"keepCdc": true, "multiStageRestoreOptions": {"enableAutoSync": true, "enableMultiStageRestore": true}, "nativeLogRecoveryWithClause": "LogRecoveryWithClause", "nativeRecoveryWithClause": "RecoveryWithClause", "overwritingPolicy": "FailIfExists", "replayEntireLastLog": true, "restoreTimeUsecs": 26, "secondaryDataFilesDirList": [{"directory": "~/dir1", "filenamePattern": ".sql"}], "withNoRecovery": true, "dataFileDirectoryLocation": "~/dir1", "databaseName": "recovery-database-sql", "host": {"id": 26}, "instanceName": "database-instance-1", "logFileDirectoryLocation": "~/dir2"}, "originalSourceConfig": {"keepCdc": true, "multiStageRestoreOptions": {"enableAutoSync": true, "enableMultiStageRestore": true}, "nativeLogRecoveryWithClause": "LogRecoveryWithClause", "nativeRecoveryWithClause": "RecoveryWithClause", "overwritingPolicy": "FailIfExists", "replayEntireLastLog": true, "restoreTimeUsecs": 26, "secondaryDataFilesDirList": [{"directory": "~/dir1", "filenamePattern": ".sql"}], "withNoRecovery": true, "captureTailLogs": true, "dataFileDirectoryLocation": "~/dir1", "logFileDirectoryLocation": "~/dir2", "newDatabaseName": "recovery-database-sql-new"}, "recoverToNewSource": true}, "targetEnvironment": "kSQL"}], "recoveryAction": "RecoverApps", "vlanConfig": {"id": 38, "disableVlan": true}}`)
 			MssqlParamsFileErr := os.WriteFile("tempdir/mssql-params.json", MssqlParamsContents, 0644)
@@ -1852,7 +2174,11 @@ var _ = Describe("BackupRecoveryV1", func() {
 			XIBMTenantID := `--xibm-tenant-id=tenantId`
 			Name := `--name=create-recovery`
 			SnapshotEnvironment := `--snapshot-environment=kPhysical`
+			Db2Params := `--db2-params=@tempdir/db2-params.json`
+			OracleParams := `--oracle-params=@tempdir/oracle-params.json`
+			SapHanaParams := `--sap-hana-params=@tempdir/sap-hana-params.json`
 			PhysicalParams := `--physical-params=@tempdir/physical-params.json`
+			KubernetesParams := `--kubernetes-params=@tempdir/kubernetes-params.json`
 			MssqlParams := `--mssql-params=@tempdir/mssql-params.json`
 			RequestInitiatorType := `--request-initiator-type=UIUser`
 
@@ -1860,7 +2186,11 @@ var _ = Describe("BackupRecoveryV1", func() {
 				XIBMTenantID,
 				Name,
 				SnapshotEnvironment,
+				Db2Params,
+				OracleParams,
+				SapHanaParams,
 				PhysicalParams,
+				KubernetesParams,
 				MssqlParams,
 				RequestInitiatorType,
 			}
@@ -1907,6 +2237,37 @@ var _ = Describe("BackupRecoveryV1", func() {
 			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
 			runner := backuprecoveryv1.NewGetRecoveryByIDCommandRunner(negativeFakeUtils, GetRecoveryByIDErrorSender{})
 			command := backuprecoveryv1.GetGetRecoveryByIDCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("CancelRecoveryByID", func() {
+		// put together mock arguments
+		ID := `--id=testString`
+
+		args := []string{
+			ID,
+		}
+
+		It("Puts together CancelRecoveryByID options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewCancelRecoveryByIDCommandRunner(positiveFakeUtils, CancelRecoveryByIDMockSender{})
+			command := backuprecoveryv1.GetCancelRecoveryByIDCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for CancelRecoveryByID", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewCancelRecoveryByIDCommandRunner(negativeFakeUtils, CancelRecoveryByIDErrorSender{})
+			command := backuprecoveryv1.GetCancelRecoveryByIDCommand(runner)
 
 			command.SetArgs(args)
 
@@ -1997,12 +2358,14 @@ var _ = Describe("BackupRecoveryV1", func() {
 
 	Describe("CreateDataSourceConnection", func() {
 		// put together mock arguments
-		ConnectionName := `--connection-name=data-source-connection`
 		XIBMTenantID := `--xibm-tenant-id=tenantId`
+		ConnectionName := `--connection-name=data-source-connection`
+		ConnectionEnvType := `--connection-env-type=kRoksVpc`
 
 		args := []string{
-			ConnectionName,
 			XIBMTenantID,
+			ConnectionName,
+			ConnectionEnvType,
 		}
 
 		It("Puts together CreateDataSourceConnection options model", func() {
@@ -2121,6 +2484,208 @@ var _ = Describe("BackupRecoveryV1", func() {
 			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
 			runner := backuprecoveryv1.NewGenerateDataSourceConnectionRegistrationTokenCommandRunner(negativeFakeUtils, GenerateDataSourceConnectionRegistrationTokenErrorSender{})
 			command := backuprecoveryv1.GetGenerateDataSourceConnectionRegistrationTokenCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("ListConnectorAgents", func() {
+		// put together mock arguments
+		XIBMTenantID := `--xibm-tenant-id=tenantId`
+		TenantID := `--tenant-id=testString`
+		ConnectionNames := `--connection-names=testString,anotherTestString`
+		ConnectionIds := `--connection-ids=26,27`
+
+		args := []string{
+			XIBMTenantID,
+			TenantID,
+			ConnectionNames,
+			ConnectionIds,
+		}
+
+		It("Puts together ListConnectorAgents options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewListConnectorAgentsCommandRunner(positiveFakeUtils, ListConnectorAgentsMockSender{})
+			command := backuprecoveryv1.GetListConnectorAgentsCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for ListConnectorAgents", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewListConnectorAgentsCommandRunner(negativeFakeUtils, ListConnectorAgentsErrorSender{})
+			command := backuprecoveryv1.GetListConnectorAgentsCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("GetConnectorAgentConfig", func() {
+		// put together mock arguments
+		XIBMTenantID := `--xibm-tenant-id=tenantId`
+
+		args := []string{
+			XIBMTenantID,
+		}
+
+		It("Puts together GetConnectorAgentConfig options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetConnectorAgentConfigCommandRunner(positiveFakeUtils, GetConnectorAgentConfigMockSender{})
+			command := backuprecoveryv1.GetGetConnectorAgentConfigCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for GetConnectorAgentConfig", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetConnectorAgentConfigCommandRunner(negativeFakeUtils, GetConnectorAgentConfigErrorSender{})
+			command := backuprecoveryv1.GetGetConnectorAgentConfigCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("UpgradeConnectorAgents", func() {
+		// put together mock arguments
+		TenantIds := `--tenant-ids=testString,anotherTestString`
+		ConnectionIds := `--connection-ids=26,27`
+		RetryForever := `--retry-forever=true`
+
+		args := []string{
+			TenantIds,
+			ConnectionIds,
+			RetryForever,
+		}
+
+		It("Puts together UpgradeConnectorAgents options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewUpgradeConnectorAgentsCommandRunner(positiveFakeUtils, UpgradeConnectorAgentsMockSender{})
+			command := backuprecoveryv1.GetUpgradeConnectorAgentsCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for UpgradeConnectorAgents", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewUpgradeConnectorAgentsCommandRunner(negativeFakeUtils, UpgradeConnectorAgentsErrorSender{})
+			command := backuprecoveryv1.GetUpgradeConnectorAgentsCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("GetConnectorAgentsUpgradeStatus", func() {
+		// put together mock arguments
+		UpgradeID := `--upgrade-id=9fab83da-98cb-4f18-a7ba-b6f0435c9673`
+		TenantIds := `--tenant-ids=testString,anotherTestString`
+		ConnectionIds := `--connection-ids=26,27`
+
+		args := []string{
+			UpgradeID,
+			TenantIds,
+			ConnectionIds,
+		}
+
+		It("Puts together GetConnectorAgentsUpgradeStatus options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetConnectorAgentsUpgradeStatusCommandRunner(positiveFakeUtils, GetConnectorAgentsUpgradeStatusMockSender{})
+			command := backuprecoveryv1.GetGetConnectorAgentsUpgradeStatusCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for GetConnectorAgentsUpgradeStatus", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetConnectorAgentsUpgradeStatusCommandRunner(negativeFakeUtils, GetConnectorAgentsUpgradeStatusErrorSender{})
+			command := backuprecoveryv1.GetGetConnectorAgentsUpgradeStatusCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("RegisterConnectorAgent", func() {
+		// put together mock arguments
+		RegistrationToken := `--registration-token=testString`
+		ConnectionName := `--connection-name=testString`
+		JoinExistingConnection := `--join-existing-connection=false`
+
+		args := []string{
+			RegistrationToken,
+			ConnectionName,
+			JoinExistingConnection,
+		}
+
+		It("Puts together RegisterConnectorAgent options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewRegisterConnectorAgentCommandRunner(positiveFakeUtils, RegisterConnectorAgentMockSender{})
+			command := backuprecoveryv1.GetRegisterConnectorAgentCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for RegisterConnectorAgent", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewRegisterConnectorAgentCommandRunner(negativeFakeUtils, RegisterConnectorAgentErrorSender{})
+			command := backuprecoveryv1.GetRegisterConnectorAgentCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("UnregisterConnectorAgent", func() {
+		// put together mock arguments
+
+		args := []string{
+		}
+
+		It("Puts together UnregisterConnectorAgent options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewUnregisterConnectorAgentCommandRunner(positiveFakeUtils, UnregisterConnectorAgentMockSender{})
+			command := backuprecoveryv1.GetUnregisterConnectorAgentCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for UnregisterConnectorAgent", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewUnregisterConnectorAgentCommandRunner(negativeFakeUtils, UnregisterConnectorAgentErrorSender{})
+			command := backuprecoveryv1.GetUnregisterConnectorAgentCommand(runner)
 
 			command.SetArgs(args)
 
@@ -2269,17 +2834,64 @@ var _ = Describe("BackupRecoveryV1", func() {
 		})
 	})
 
+	Describe("GenerateAccessToken", func() {
+		// put together mock arguments
+		Certificate := `--certificate=testString`
+		Domain := `--domain=testString`
+		OtpCode := `--otp-code=testString`
+		OtpType := `--otp-type=Totp`
+		Password := `--password=testString`
+		PrivateKey := `--private-key=testString`
+		Username := `--username=testString`
+
+		args := []string{
+			Certificate,
+			Domain,
+			OtpCode,
+			OtpType,
+			Password,
+			PrivateKey,
+			Username,
+		}
+
+		It("Puts together GenerateAccessToken options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGenerateAccessTokenCommandRunner(positiveFakeUtils, GenerateAccessTokenMockSender{})
+			command := backuprecoveryv1.GetGenerateAccessTokenCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for GenerateAccessToken", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGenerateAccessTokenCommandRunner(negativeFakeUtils, GenerateAccessTokenErrorSender{})
+			command := backuprecoveryv1.GetGenerateAccessTokenCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
 	Describe("DownloadAgent", func() {
 		// put together mock arguments
 		XIBMTenantID := `--xibm-tenant-id=tenantId`
 		Platform := `--platform=kWindows`
 		LinuxParams := `--linux-params={"packageType": "kScript"}`
+		SapHanaParams := `--sap-hana-params={"agentType": "kJava", "packageType": "kScript"}`
+		SapOracleParams := `--sap-oracle-params={"packageType": "kScript"}`
 		OutputFile := `--output-file=tempdir/test-output.txt`
 
 		args := []string{
 			XIBMTenantID,
 			Platform,
 			LinuxParams,
+			SapHanaParams,
+			SapOracleParams,
 			OutputFile,
 		}
 
@@ -2306,15 +2918,29 @@ var _ = Describe("BackupRecoveryV1", func() {
 			if LinuxParamsFileErr != nil {
 				Fail(LinuxParamsFileErr.Error())
 			}
+			SapHanaParamsContents := []byte(`{"agentType": "kJava", "packageType": "kScript"}`)
+			SapHanaParamsFileErr := os.WriteFile("tempdir/sap-hana-params.json", SapHanaParamsContents, 0644)
+			if SapHanaParamsFileErr != nil {
+				Fail(SapHanaParamsFileErr.Error())
+			}
+			SapOracleParamsContents := []byte(`{"packageType": "kScript"}`)
+			SapOracleParamsFileErr := os.WriteFile("tempdir/sap-oracle-params.json", SapOracleParamsContents, 0644)
+			if SapOracleParamsFileErr != nil {
+				Fail(SapOracleParamsFileErr.Error())
+			}
 
 			XIBMTenantID := `--xibm-tenant-id=tenantId`
 			Platform := `--platform=kWindows`
 			LinuxParams := `--linux-params=@tempdir/linux-params.json`
+			SapHanaParams := `--sap-hana-params=@tempdir/sap-hana-params.json`
+			SapOracleParams := `--sap-oracle-params=@tempdir/sap-oracle-params.json`
 
 			argsWithFiles := []string{
 				XIBMTenantID,
 				Platform,
 				LinuxParams,
+				SapHanaParams,
+				SapOracleParams,
 				OutputFile,
 			}
 			command.SetArgs(argsWithFiles)
@@ -2369,7 +2995,8 @@ var _ = Describe("BackupRecoveryV1", func() {
 	Describe("GetDataSourceConnectorLogs", func() {
 		// put together mock arguments
 
-		args := []string{}
+		args := []string{
+		}
 
 		It("Puts together GetDataSourceConnectorLogs options model", func() {
 			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
@@ -2430,7 +3057,8 @@ var _ = Describe("BackupRecoveryV1", func() {
 	Describe("GetDataSourceConnectorStatus", func() {
 		// put together mock arguments
 
-		args := []string{}
+		args := []string{
+		}
 
 		It("Puts together GetDataSourceConnectorStatus options model", func() {
 			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
@@ -2455,6 +3083,104 @@ var _ = Describe("BackupRecoveryV1", func() {
 		})
 	})
 
+	Describe("GetBatchVaultsFailoverStatus", func() {
+		// put together mock arguments
+		CloudType := `--cloud-type=ibm`
+		VaultIds := `--vault-ids=26,27`
+		XIBMTenantID := `--xibm-tenant-id=tenantId`
+
+		args := []string{
+			CloudType,
+			VaultIds,
+			XIBMTenantID,
+		}
+
+		It("Puts together GetBatchVaultsFailoverStatus options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetBatchVaultsFailoverStatusCommandRunner(positiveFakeUtils, GetBatchVaultsFailoverStatusMockSender{})
+			command := backuprecoveryv1.GetGetBatchVaultsFailoverStatusCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for GetBatchVaultsFailoverStatus", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetBatchVaultsFailoverStatusCommandRunner(negativeFakeUtils, GetBatchVaultsFailoverStatusErrorSender{})
+			command := backuprecoveryv1.GetGetBatchVaultsFailoverStatusCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("InitVaultsFailover", func() {
+		// put together mock arguments
+		XIBMTenantID := `--xibm-tenant-id=tenantId`
+		CloudType := `--cloud-type=ibm`
+		FailoverRequestParams := `--failover-request-params={"vaultId": 26}`
+
+		args := []string{
+			XIBMTenantID,
+			CloudType,
+			FailoverRequestParams,
+		}
+
+		It("Puts together InitVaultsFailover options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewInitVaultsFailoverCommandRunner(positiveFakeUtils, InitVaultsFailoverMockSender{})
+			command := backuprecoveryv1.GetInitVaultsFailoverCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Reads JSON strings from a file when argument starts with @ symbol", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewInitVaultsFailoverCommandRunner(positiveFakeUtils, InitVaultsFailoverMockSender{})
+			command := backuprecoveryv1.GetInitVaultsFailoverCommand(runner)
+
+			// Set up files for all arguments that support reading a JSON string from a file.
+			defer GinkgoRecover()
+			FailoverRequestParamsContents := []byte(`{"vaultId": 26}`)
+			FailoverRequestParamsFileErr := os.WriteFile("tempdir/failover-request-params.json", FailoverRequestParamsContents, 0644)
+			if FailoverRequestParamsFileErr != nil {
+				Fail(FailoverRequestParamsFileErr.Error())
+			}
+
+			XIBMTenantID := `--xibm-tenant-id=tenantId`
+			CloudType := `--cloud-type=ibm`
+			FailoverRequestParams := `--failover-request-params=@tempdir/failover-request-params.json`
+
+			argsWithFiles := []string{
+				XIBMTenantID,
+				CloudType,
+				FailoverRequestParams,
+			}
+			command.SetArgs(argsWithFiles)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for InitVaultsFailover", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewInitVaultsFailoverCommandRunner(negativeFakeUtils, InitVaultsFailoverErrorSender{})
+			command := backuprecoveryv1.GetInitVaultsFailoverCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
 	Describe("GetObjectSnapshots", func() {
 		// put together mock arguments
 		ID := `--id=26`
@@ -2468,7 +3194,7 @@ var _ = Describe("BackupRecoveryV1", func() {
 		ProtectionGroupIds := `--protection-group-ids=protectionGroupId1`
 		RunInstanceIds := `--run-instance-ids=26,27`
 		RegionIds := `--region-ids=regionId1`
-		ObjectActionKeys := `--object-action-keys=kVMware,kHyperV,kVCD,kAzure,kGCP,kKVM,kAcropolis,kAWS,kAWSNative,kAwsS3,kAWSSnapshotManager,kRDSSnapshotManager,kAuroraSnapshotManager,kAwsRDSPostgresBackup,kAwsRDSPostgres,kAwsAuroraPostgres,kAzureNative,kAzureSQL,kAzureSnapshotManager,kPhysical,kPhysicalFiles,kGPFS,kElastifile,kNetapp,kGenericNas,kIsilon,kFlashBlade,kPure,kIbmFlashSystem,kSQL,kExchange,kAD,kOracle,kView,kRemoteAdapter,kO365,kO365PublicFolders,kO365Teams,kO365Group,kO365Exchange,kO365OneDrive,kO365Sharepoint,kKubernetes,kCassandra,kMongoDB,kCouchbase,kHdfs,kHive,kHBase,kSAPHANA,kUDA,kSfdc,kO365ExchangeCSM,kO365OneDriveCSM,kO365SharepointCSM`
+		ObjectActionKeys := `--object-action-keys=kVMware,kHyperV,kVCD,kAzure,kGCP,kKVM,kAcropolis,kAWS,kAWSNative,kAwsS3,kAWSSnapshotManager,kRDSSnapshotManager,kAuroraSnapshotManager,kAwsRDSPostgresBackup,kAwsRDSPostgres,kAwsAuroraPostgres,kAzureNative,kAzureSQL,kAzureSnapshotManager,kPhysical,kPhysicalFiles,kGPFS,kElastifile,kNetapp,kGenericNas,kIsilon,kFlashBlade,kPure,kIbmFlashSystem,kSQL,kExchange,kAD,kOracle,kView,kRemoteAdapter,kO365,kO365PublicFolders,kO365Teams,kO365Group,kO365Exchange,kO365OneDrive,kO365Sharepoint,kKubernetes,kCassandra,kMongoDB,kCouchbase,kHdfs,kHive,kHBase,kSAPHANA,kDB2,kUDA,kSfdc,kO365ExchangeCSM,kO365OneDriveCSM,kO365SharepointCSM`
 
 		args := []string{
 			ID,
@@ -2500,6 +3226,87 @@ var _ = Describe("BackupRecoveryV1", func() {
 			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
 			runner := backuprecoveryv1.NewGetObjectSnapshotsCommandRunner(negativeFakeUtils, GetObjectSnapshotsErrorSender{})
 			command := backuprecoveryv1.GetGetObjectSnapshotsCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("ConstructMetaInfo", func() {
+		// put together mock arguments
+		SnapshotID := `--snapshot-id=testString`
+		Environment := `--environment=kVMware`
+		KubernetesParams := `--kubernetes-params={"objectId": 26}`
+		OracleParams := `--oracle-params={"fetchRacInfoOnly": true, "targetRacConfigParams": {"spfileLocation": "testString", "targetRacNodeInfoVec": [{"hostAgentId": "testString", "hostFqdn": "testString", "sourceInstanceName": "testString", "targetInstanceName": "testString"}]}, "baseDir": "testString", "dbFileDestination": "testString", "dbName": "testString", "homeDir": "testString", "isClone": true, "isDisasterRecovery": true, "isGranularRestore": true, "isRecoveryValidation": true}`
+		SfdcParams := `--sfdc-params={"metaInfoType": "DependentObjects", "objectName": "testString"}`
+
+		args := []string{
+			SnapshotID,
+			Environment,
+			KubernetesParams,
+			OracleParams,
+			SfdcParams,
+		}
+
+		It("Puts together ConstructMetaInfo options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewConstructMetaInfoCommandRunner(positiveFakeUtils, ConstructMetaInfoMockSender{})
+			command := backuprecoveryv1.GetConstructMetaInfoCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Reads JSON strings from a file when argument starts with @ symbol", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewConstructMetaInfoCommandRunner(positiveFakeUtils, ConstructMetaInfoMockSender{})
+			command := backuprecoveryv1.GetConstructMetaInfoCommand(runner)
+
+			// Set up files for all arguments that support reading a JSON string from a file.
+			defer GinkgoRecover()
+			KubernetesParamsContents := []byte(`{"objectId": 26}`)
+			KubernetesParamsFileErr := os.WriteFile("tempdir/kubernetes-params.json", KubernetesParamsContents, 0644)
+			if KubernetesParamsFileErr != nil {
+				Fail(KubernetesParamsFileErr.Error())
+			}
+			OracleParamsContents := []byte(`{"fetchRacInfoOnly": true, "targetRacConfigParams": {"spfileLocation": "testString", "targetRacNodeInfoVec": [{"hostAgentId": "testString", "hostFqdn": "testString", "sourceInstanceName": "testString", "targetInstanceName": "testString"}]}, "baseDir": "testString", "dbFileDestination": "testString", "dbName": "testString", "homeDir": "testString", "isClone": true, "isDisasterRecovery": true, "isGranularRestore": true, "isRecoveryValidation": true}`)
+			OracleParamsFileErr := os.WriteFile("tempdir/oracle-params.json", OracleParamsContents, 0644)
+			if OracleParamsFileErr != nil {
+				Fail(OracleParamsFileErr.Error())
+			}
+			SfdcParamsContents := []byte(`{"metaInfoType": "DependentObjects", "objectName": "testString"}`)
+			SfdcParamsFileErr := os.WriteFile("tempdir/sfdc-params.json", SfdcParamsContents, 0644)
+			if SfdcParamsFileErr != nil {
+				Fail(SfdcParamsFileErr.Error())
+			}
+
+			SnapshotID := `--snapshot-id=testString`
+			Environment := `--environment=kVMware`
+			KubernetesParams := `--kubernetes-params=@tempdir/kubernetes-params.json`
+			OracleParams := `--oracle-params=@tempdir/oracle-params.json`
+			SfdcParams := `--sfdc-params=@tempdir/sfdc-params.json`
+
+			argsWithFiles := []string{
+				SnapshotID,
+				Environment,
+				KubernetesParams,
+				OracleParams,
+				SfdcParams,
+			}
+			command.SetArgs(argsWithFiles)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for ConstructMetaInfo", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewConstructMetaInfoCommandRunner(negativeFakeUtils, ConstructMetaInfoErrorSender{})
+			command := backuprecoveryv1.GetConstructMetaInfoCommand(runner)
 
 			command.SetArgs(args)
 
@@ -2681,6 +3488,104 @@ var _ = Describe("BackupRecoveryV1", func() {
 		})
 	})
 
+	Describe("GetBatchVaultRecoveryScanStatus", func() {
+		// put together mock arguments
+		CloudType := `--cloud-type=ibm`
+		XIBMTenantID := `--xibm-tenant-id=tenantId`
+		VaultIds := `--vault-ids=26,27`
+
+		args := []string{
+			CloudType,
+			XIBMTenantID,
+			VaultIds,
+		}
+
+		It("Puts together GetBatchVaultRecoveryScanStatus options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetBatchVaultRecoveryScanStatusCommandRunner(positiveFakeUtils, GetBatchVaultRecoveryScanStatusMockSender{})
+			command := backuprecoveryv1.GetGetBatchVaultRecoveryScanStatusCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for GetBatchVaultRecoveryScanStatus", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetBatchVaultRecoveryScanStatusCommandRunner(negativeFakeUtils, GetBatchVaultRecoveryScanStatusErrorSender{})
+			command := backuprecoveryv1.GetGetBatchVaultRecoveryScanStatusCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("VaultRecoveryScan", func() {
+		// put together mock arguments
+		XIBMTenantID := `--xibm-tenant-id=tenantId`
+		CloudType := `--cloud-type=ibm`
+		RecoveryScanRequestParams := `--recovery-scan-request-params={"vaultId": 26}`
+
+		args := []string{
+			XIBMTenantID,
+			CloudType,
+			RecoveryScanRequestParams,
+		}
+
+		It("Puts together VaultRecoveryScan options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewVaultRecoveryScanCommandRunner(positiveFakeUtils, VaultRecoveryScanMockSender{})
+			command := backuprecoveryv1.GetVaultRecoveryScanCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Reads JSON strings from a file when argument starts with @ symbol", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewVaultRecoveryScanCommandRunner(positiveFakeUtils, VaultRecoveryScanMockSender{})
+			command := backuprecoveryv1.GetVaultRecoveryScanCommand(runner)
+
+			// Set up files for all arguments that support reading a JSON string from a file.
+			defer GinkgoRecover()
+			RecoveryScanRequestParamsContents := []byte(`{"vaultId": 26}`)
+			RecoveryScanRequestParamsFileErr := os.WriteFile("tempdir/recovery-scan-request-params.json", RecoveryScanRequestParamsContents, 0644)
+			if RecoveryScanRequestParamsFileErr != nil {
+				Fail(RecoveryScanRequestParamsFileErr.Error())
+			}
+
+			XIBMTenantID := `--xibm-tenant-id=tenantId`
+			CloudType := `--cloud-type=ibm`
+			RecoveryScanRequestParams := `--recovery-scan-request-params=@tempdir/recovery-scan-request-params.json`
+
+			argsWithFiles := []string{
+				XIBMTenantID,
+				CloudType,
+				RecoveryScanRequestParams,
+			}
+			command.SetArgs(argsWithFiles)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for VaultRecoveryScan", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewVaultRecoveryScanCommandRunner(negativeFakeUtils, VaultRecoveryScanErrorSender{})
+			command := backuprecoveryv1.GetVaultRecoveryScanCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
 	Describe("SearchIndexedObjects", func() {
 		// put together mock arguments
 		XIBMTenantID := `--xibm-tenant-id=tenantId`
@@ -2702,7 +3607,7 @@ var _ = Describe("BackupRecoveryV1", func() {
 		CouchbaseParams := `--couchbase-params={"couchbaseObjectTypes": ["CouchbaseBuckets"], "searchString": "searchString", "sourceIds": [26,27]}`
 		EmailParams := `--email-params={"attendeesAddresses": ["attendee1@domain.com"], "bccRecipientAddresses": ["bccrecipient@domain.com"], "ccRecipientAddresses": ["ccrecipient@domain.com"], "createdEndTimeSecs": 26, "createdStartTimeSecs": 26, "dueDateEndTimeSecs": 26, "dueDateStartTimeSecs": 26, "emailAddress": "email@domain.com", "emailSubject": "Email Subject", "firstName": "First Name", "folderNames": ["folder1"], "hasAttachment": true, "lastModifiedEndTimeSecs": 26, "lastModifiedStartTimeSecs": 26, "lastName": "Last Name", "middleName": "Middle Name", "organizerAddress": "organizer@domain.com", "receivedEndTimeSecs": 26, "receivedStartTimeSecs": 26, "recipientAddresses": ["recipient@domain.com"], "senderAddress": "sender@domain.com", "sourceEnvironment": "kO365", "taskStatusTypes": ["NotStarted","InProgress","Completed","WaitingOnOthers","Deferred"], "types": ["Email","Folder","Calendar","Contact","Task","Note"], "o365Params": {"domainIds": [26,27], "mailboxIds": [26,27]}}`
 		ExchangeParams := `--exchange-params={"searchString": "searchString"}`
-		FileParams := `--file-params={"searchString": "searchString", "types": ["File","Directory","Symlink"], "sourceEnvironments": ["kVMware","kHyperV","kSQL","kView","kRemoteAdapter","kPhysical","kPhysicalFiles","kPure","kIbmFlashSystem","kAzure","kNetapp","kGenericNas","kAcropolis","kIsilon","kGPFS","kKVM","kAWS","kExchange","kOracle","kGCP","kFlashBlade","kO365","kHyperFlex","kKubernetes","kElastifile","kSAPHANA","kUDA","kSfdc"], "sourceIds": [26,27], "objectIds": [26,27]}`
+		FileParams := `--file-params={"searchString": "searchString", "types": ["File","Directory","Symlink"], "sourceEnvironments": ["kVMware","kHyperV","kSQL","kView","kRemoteAdapter","kPhysical","kPhysicalFiles","kPure","kIbmFlashSystem","kAzure","kNetapp","kGenericNas","kAcropolis","kIsilon","kGPFS","kKVM","kAWS","kExchange","kOracle","kGCP","kFlashBlade","kO365","kHyperFlex","kKubernetes","kElastifile","kSAPHANA","kDB2","kUDA","kSfdc"], "sourceIds": [26,27], "objectIds": [26,27]}`
 		HbaseParams := `--hbase-params={"hbaseObjectTypes": ["HbaseNamespaces","HbaseTables"], "searchString": "searchString", "sourceIds": [26,27]}`
 		HdfsParams := `--hdfs-params={"hdfsTypes": ["HDFSFolders","HDFSFiles"], "searchString": "searchString", "sourceIds": [26,27]}`
 		HiveParams := `--hive-params={"hiveObjectTypes": ["HiveDatabases","HiveTables","HivePartitions"], "searchString": "searchString", "sourceIds": [26,27]}`
@@ -2787,7 +3692,7 @@ var _ = Describe("BackupRecoveryV1", func() {
 			if ExchangeParamsFileErr != nil {
 				Fail(ExchangeParamsFileErr.Error())
 			}
-			FileParamsContents := []byte(`{"searchString": "searchString", "types": ["File","Directory","Symlink"], "sourceEnvironments": ["kVMware","kHyperV","kSQL","kView","kRemoteAdapter","kPhysical","kPhysicalFiles","kPure","kIbmFlashSystem","kAzure","kNetapp","kGenericNas","kAcropolis","kIsilon","kGPFS","kKVM","kAWS","kExchange","kOracle","kGCP","kFlashBlade","kO365","kHyperFlex","kKubernetes","kElastifile","kSAPHANA","kUDA","kSfdc"], "sourceIds": [26,27], "objectIds": [26,27]}`)
+			FileParamsContents := []byte(`{"searchString": "searchString", "types": ["File","Directory","Symlink"], "sourceEnvironments": ["kVMware","kHyperV","kSQL","kView","kRemoteAdapter","kPhysical","kPhysicalFiles","kPure","kIbmFlashSystem","kAzure","kNetapp","kGenericNas","kAcropolis","kIsilon","kGPFS","kKVM","kAWS","kExchange","kOracle","kGCP","kFlashBlade","kO365","kHyperFlex","kKubernetes","kElastifile","kSAPHANA","kDB2","kUDA","kSfdc"], "sourceIds": [26,27], "objectIds": [26,27]}`)
 			FileParamsFileErr := os.WriteFile("tempdir/file-params.json", FileParamsContents, 0644)
 			if FileParamsFileErr != nil {
 				Fail(FileParamsFileErr.Error())
@@ -2936,7 +3841,7 @@ var _ = Describe("BackupRecoveryV1", func() {
 		XIBMTenantID := `--xibm-tenant-id=tenantId`
 		RequestInitiatorType := `--request-initiator-type=UIUser`
 		SearchString := `--search-string=searchString`
-		Environments := `--environments=kPhysical,kSQL`
+		Environments := `--environments=kPhysical,kSQL,kKubernetes,kOracle,kSAPHANA,kDB2`
 		ProtectionTypes := `--protection-types=kAgent,kNative,kSnapshotManager,kRDSSnapshotManager,kAuroraSnapshotManager,kAwsS3,kAwsRDSPostgresBackup,kAwsAuroraPostgres,kAwsRDSPostgres,kAzureSQL,kFile,kVolume`
 		ProtectionGroupIds := `--protection-group-ids=protectionGroupId1`
 		ObjectIds := `--object-ids=26,27`
@@ -3021,7 +3926,7 @@ var _ = Describe("BackupRecoveryV1", func() {
 		XIBMTenantID := `--xibm-tenant-id=tenantId`
 		RequestInitiatorType := `--request-initiator-type=UIUser`
 		SearchString := `--search-string=searchString`
-		Environments := `--environments=kPhysical,kSQL`
+		Environments := `--environments=kPhysical,kSQL,kKubernetes,kOracle,kSAPHANA,kDB2`
 		SnapshotActions := `--snapshot-actions=RecoverVMs,RecoverFiles,InstantVolumeMount,RecoverVmDisks,MountVolumes,RecoverVApps,RecoverRDS,RecoverAurora,RecoverS3Buckets,RecoverApps,RecoverNasVolume,RecoverPhysicalVolumes,RecoverSystem,RecoverSanVolumes,RecoverNamespaces,RecoverObjects,DownloadFilesAndFolders,RecoverPublicFolders,RecoverVAppTemplates,RecoverMailbox,RecoverOneDrive,RecoverMsTeam,RecoverMsGroup,RecoverSharePoint,ConvertToPst,RecoverSfdcRecords,RecoverAzureSQL,DownloadChats,RecoverRDSPostgres,RecoverMailboxCSM,RecoverOneDriveCSM,RecoverSharePointCSM`
 		ObjectActionKey := `--object-action-key=kPhysical`
 		ProtectionGroupIds := `--protection-group-ids=protectionGroupId1`
@@ -3069,6 +3974,362 @@ var _ = Describe("BackupRecoveryV1", func() {
 			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
 			runner := backuprecoveryv1.NewSearchProtectedObjectsCommandRunner(negativeFakeUtils, SearchProtectedObjectsErrorSender{})
 			command := backuprecoveryv1.GetSearchProtectedObjectsCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("PerformKubernetesComponentUpgradeAction", func() {
+		// put together mock arguments
+		SourceID := `--source-id=26`
+		XIBMTenantID := `--xibm-tenant-id=tenantId`
+		Action := `--action=Approve`
+
+		args := []string{
+			SourceID,
+			XIBMTenantID,
+			Action,
+		}
+
+		It("Puts together PerformKubernetesComponentUpgradeAction options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewPerformKubernetesComponentUpgradeActionCommandRunner(positiveFakeUtils, PerformKubernetesComponentUpgradeActionMockSender{})
+			command := backuprecoveryv1.GetPerformKubernetesComponentUpgradeActionCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for PerformKubernetesComponentUpgradeAction", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewPerformKubernetesComponentUpgradeActionCommandRunner(negativeFakeUtils, PerformKubernetesComponentUpgradeActionErrorSender{})
+			command := backuprecoveryv1.GetPerformKubernetesComponentUpgradeActionCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("GetProgressMonitors", func() {
+		// put together mock arguments
+		XIBMTenantID := `--xibm-tenant-id=tenantId`
+		NewAttributeVec := `--new-attribute-vec=[{"key": "testString", "value": {"data": {"OneofData": {}}, "type": 38}}]`
+		NewEndTimeSecs := `--new-end-time-secs=26`
+		NewExcludeSubTasks := `--new-exclude-sub-tasks=true`
+		NewFetchLogsMaxLevel := `--new-fetch-logs-max-level=38`
+		NewIncludeEventLogs := `--new-include-event-logs=true`
+		NewIncludeFinishedTasks := `--new-include-finished-tasks=true`
+		NewMaxTasks := `--new-max-tasks=38`
+		NewStartTimeSecs := `--new-start-time-secs=26`
+		NewTaskPathVec := `--new-task-path-vec=testString,anotherTestString`
+		TaskPathVec := `--task-path-vec=testString,anotherTestString`
+		IncludeFinishedTasks := `--include-finished-tasks=true`
+		StartTimeSecs := `--start-time-secs=26`
+		EndTimeSecs := `--end-time-secs=26`
+		MaxTasks := `--max-tasks=38`
+		ExcludeSubTasks := `--exclude-sub-tasks=true`
+
+		args := []string{
+			XIBMTenantID,
+			NewAttributeVec,
+			NewEndTimeSecs,
+			NewExcludeSubTasks,
+			NewFetchLogsMaxLevel,
+			NewIncludeEventLogs,
+			NewIncludeFinishedTasks,
+			NewMaxTasks,
+			NewStartTimeSecs,
+			NewTaskPathVec,
+			TaskPathVec,
+			IncludeFinishedTasks,
+			StartTimeSecs,
+			EndTimeSecs,
+			MaxTasks,
+			ExcludeSubTasks,
+		}
+
+		It("Puts together GetProgressMonitors options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetProgressMonitorsCommandRunner(positiveFakeUtils, GetProgressMonitorsMockSender{})
+			command := backuprecoveryv1.GetGetProgressMonitorsCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Reads JSON strings from a file when argument starts with @ symbol", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetProgressMonitorsCommandRunner(positiveFakeUtils, GetProgressMonitorsMockSender{})
+			command := backuprecoveryv1.GetGetProgressMonitorsCommand(runner)
+
+			// Set up files for all arguments that support reading a JSON string from a file.
+			defer GinkgoRecover()
+			NewAttributeVecContents := []byte(`[{"key": "testString", "value": {"data": {"OneofData": {}}, "type": 38}}]`)
+			NewAttributeVecFileErr := os.WriteFile("tempdir/new-attribute-vec.json", NewAttributeVecContents, 0644)
+			if NewAttributeVecFileErr != nil {
+				Fail(NewAttributeVecFileErr.Error())
+			}
+
+			XIBMTenantID := `--xibm-tenant-id=tenantId`
+			NewAttributeVec := `--new-attribute-vec=@tempdir/new-attribute-vec.json`
+			NewEndTimeSecs := `--new-end-time-secs=26`
+			NewExcludeSubTasks := `--new-exclude-sub-tasks=true`
+			NewFetchLogsMaxLevel := `--new-fetch-logs-max-level=38`
+			NewIncludeEventLogs := `--new-include-event-logs=true`
+			NewIncludeFinishedTasks := `--new-include-finished-tasks=true`
+			NewMaxTasks := `--new-max-tasks=38`
+			NewStartTimeSecs := `--new-start-time-secs=26`
+			NewTaskPathVec := `--new-task-path-vec=testString,anotherTestString`
+			TaskPathVec := `--task-path-vec=testString,anotherTestString`
+			IncludeFinishedTasks := `--include-finished-tasks=true`
+			StartTimeSecs := `--start-time-secs=26`
+			EndTimeSecs := `--end-time-secs=26`
+			MaxTasks := `--max-tasks=38`
+			ExcludeSubTasks := `--exclude-sub-tasks=true`
+
+			argsWithFiles := []string{
+				XIBMTenantID,
+				NewAttributeVec,
+				NewEndTimeSecs,
+				NewExcludeSubTasks,
+				NewFetchLogsMaxLevel,
+				NewIncludeEventLogs,
+				NewIncludeFinishedTasks,
+				NewMaxTasks,
+				NewStartTimeSecs,
+				NewTaskPathVec,
+				TaskPathVec,
+				IncludeFinishedTasks,
+				StartTimeSecs,
+				EndTimeSecs,
+				MaxTasks,
+				ExcludeSubTasks,
+			}
+			command.SetArgs(argsWithFiles)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for GetProgressMonitors", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewGetProgressMonitorsCommandRunner(negativeFakeUtils, GetProgressMonitorsErrorSender{})
+			command := backuprecoveryv1.GetGetProgressMonitorsCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("ListTenants", func() {
+		// put together mock arguments
+		Ids := `--ids=testString,anotherTestString`
+		Statuses := `--statuses=Active,Inactive,MarkedForDeletion,Deleted`
+		LivenessModes := `--liveness-modes=Active,Standby,Suspend`
+		OwnershipModes := `--ownership-modes=Primary,Secondary`
+
+		args := []string{
+			Ids,
+			Statuses,
+			LivenessModes,
+			OwnershipModes,
+		}
+
+		It("Puts together ListTenants options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewListTenantsCommandRunner(positiveFakeUtils, ListTenantsMockSender{})
+			command := backuprecoveryv1.GetListTenantsCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for ListTenants", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewListTenantsCommandRunner(negativeFakeUtils, ListTenantsErrorSender{})
+			command := backuprecoveryv1.GetListTenantsCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("CreateTenant", func() {
+		// put together mock arguments
+		Name := `--name=testString`
+		TenantIdSuffix := `--tenant-id-suffix=testString`
+		Description := `--description=testString`
+		IsManagedOnHelios := `--is-managed-on-helios=true`
+		Network := `--network={"connectorEnabled": true, "clusterHostname": "testString", "clusterIps": ["testString","anotherTestString"]}`
+
+		args := []string{
+			Name,
+			TenantIdSuffix,
+			Description,
+			IsManagedOnHelios,
+			Network,
+		}
+
+		It("Puts together CreateTenant options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewCreateTenantCommandRunner(positiveFakeUtils, CreateTenantMockSender{})
+			command := backuprecoveryv1.GetCreateTenantCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Reads JSON strings from a file when argument starts with @ symbol", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewCreateTenantCommandRunner(positiveFakeUtils, CreateTenantMockSender{})
+			command := backuprecoveryv1.GetCreateTenantCommand(runner)
+
+			// Set up files for all arguments that support reading a JSON string from a file.
+			defer GinkgoRecover()
+			NetworkContents := []byte(`{"connectorEnabled": true, "clusterHostname": "testString", "clusterIps": ["testString","anotherTestString"]}`)
+			NetworkFileErr := os.WriteFile("tempdir/network.json", NetworkContents, 0644)
+			if NetworkFileErr != nil {
+				Fail(NetworkFileErr.Error())
+			}
+
+			Name := `--name=testString`
+			TenantIdSuffix := `--tenant-id-suffix=testString`
+			Description := `--description=testString`
+			IsManagedOnHelios := `--is-managed-on-helios=true`
+			Network := `--network=@tempdir/network.json`
+
+			argsWithFiles := []string{
+				Name,
+				TenantIdSuffix,
+				Description,
+				IsManagedOnHelios,
+				Network,
+			}
+			command.SetArgs(argsWithFiles)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for CreateTenant", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewCreateTenantCommandRunner(negativeFakeUtils, CreateTenantErrorSender{})
+			command := backuprecoveryv1.GetCreateTenantCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("UpdateTenant", func() {
+		// put together mock arguments
+		ID := `--id=testString`
+		Name := `--name=testString`
+		Description := `--description=testString`
+		Network := `--network={"connectorEnabled": true, "clusterHostname": "testString", "clusterIps": ["testString","anotherTestString"]}`
+
+		args := []string{
+			ID,
+			Name,
+			Description,
+			Network,
+		}
+
+		It("Puts together UpdateTenant options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewUpdateTenantCommandRunner(positiveFakeUtils, UpdateTenantMockSender{})
+			command := backuprecoveryv1.GetUpdateTenantCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Reads JSON strings from a file when argument starts with @ symbol", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewUpdateTenantCommandRunner(positiveFakeUtils, UpdateTenantMockSender{})
+			command := backuprecoveryv1.GetUpdateTenantCommand(runner)
+
+			// Set up files for all arguments that support reading a JSON string from a file.
+			defer GinkgoRecover()
+			NetworkContents := []byte(`{"connectorEnabled": true, "clusterHostname": "testString", "clusterIps": ["testString","anotherTestString"]}`)
+			NetworkFileErr := os.WriteFile("tempdir/network.json", NetworkContents, 0644)
+			if NetworkFileErr != nil {
+				Fail(NetworkFileErr.Error())
+			}
+
+			ID := `--id=testString`
+			Name := `--name=testString`
+			Description := `--description=testString`
+			Network := `--network=@tempdir/network.json`
+
+			argsWithFiles := []string{
+				ID,
+				Name,
+				Description,
+				Network,
+			}
+			command.SetArgs(argsWithFiles)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for UpdateTenant", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewUpdateTenantCommandRunner(negativeFakeUtils, UpdateTenantErrorSender{})
+			command := backuprecoveryv1.GetUpdateTenantCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+	})
+
+	Describe("DeleteTenant", func() {
+		// put together mock arguments
+		ID := `--id=testString`
+
+		args := []string{
+			ID,
+		}
+
+		It("Puts together DeleteTenant options model", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewDeleteTenantCommandRunner(positiveFakeUtils, DeleteTenantMockSender{})
+			command := backuprecoveryv1.GetDeleteTenantCommand(runner)
+
+			command.SetArgs(args)
+
+			_, err := command.ExecuteC()
+			Expect(err).To(BeNil())
+		})
+
+		It("Tests error handling for DeleteTenant", func() {
+			backuprecoveryv1.Service = &testing_utilities.TestServiceCommandHelper{}
+			runner := backuprecoveryv1.NewDeleteTenantCommandRunner(negativeFakeUtils, DeleteTenantErrorSender{})
+			command := backuprecoveryv1.GetDeleteTenantCommand(runner)
 
 			command.SetArgs(args)
 
@@ -3438,7 +4699,6 @@ var _ = Describe("BackupRecoveryV1", func() {
 		backuprecoveryv1.InitializeService(positiveFakeUtils)
 		// set the url in the environment to verify that the flag overrides this value
 		os.Setenv("BACKUP_RECOVERY_URL", "override-this.com/api")
-		os.Setenv("BACKUP_RECOVERY_CONNECTOR_URL", "override-this.com/api")
 
 		// put together mock arguments
 		ServiceURL := "--service-url=https://ibm.cloud.com/my-api"
